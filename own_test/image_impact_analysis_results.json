@@ -1,0 +1,42 @@
+[
+  {
+    "test_case": "不包含图片",
+    "system_raw": {
+      "results_count": 10,
+      "images_count": 0,
+      "total": 10
+    },
+    "system_cleaned": {
+      "page_count": 6,
+      "image_count": 0,
+      "total": 6
+    },
+    "cleaning_logic_correct": false,
+    "sample_page_results": [
+      {
+        "title": "2024年中国蛋白粉行业全景图谱》(附市场现状、竞争格局和发展趋势 ...",
+        "url": "https://finance.sina.com.cn/roll/2024-10-01/doc-incqzcxy2383960.shtml",
+        "score": 0.585789
+      },
+      {
+        "title": "“全民健身”浪潮下，蛋白粉还有200%潜力市场？",
+        "url": "https://www.foodtalks.cn/news/47746",
+        "score": 0.542161
+      },
+      {
+        "title": "抖音电商保健品行业趋势洞察",
+        "url": "http://www.shanting.gov.cn/zwgk/zwgkzt/dsfz/al/202406/P020240619690261160709.pdf",
+        "score": 0.5066652
+      }
+    ],
+    "sample_image_results": []
+  },
+  {
+    "test_case": "包含图片但不包含描述",
+    "error": "string indices must be integers, not 'str'"
+  },
+  {
+    "test_case": "包含图片和描述",
+    "error": "'NoneType' object is not subscriptable"
+  }
+]

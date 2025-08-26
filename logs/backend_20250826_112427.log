@@ -1,0 +1,214 @@
+2025-08-26 11:24:27,996 - __main__ - INFO - Checkpoint warnings have been hidden
+2025-08-26 11:24:27,996 - __main__ - INFO - Starting DeerFlow API server on localhost:8000
+INFO:     Will watch for changes in these directories: ['/home/admin1/work/deer-flow']
+INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [3380239] using StatReload
+已启用 Checkpoint 警告过滤器，相关警告信息将被隐藏
+2025-08-26 11:24:29,025 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [3380570]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:34708 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34708 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34708 - "POST /api/chat/stream HTTP/1.1" 200 OK
+2025-08-26 11:24:39,500 - src.config.configuration - INFO - Recursion limit set to: 30
+2025-08-26 11:24:39,502 - src.graph.nodes - INFO - Coordinator talking.
+2025-08-26 11:24:40,865 - httpx - INFO - HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:24:56,839 - src.graph.nodes - INFO - Planner generating full plan
+2025-08-26 11:25:23,740 - httpx - INFO - HTTP Request: POST http://192.168.1.235:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:25:48,516 - src.graph.nodes - INFO - Planner response: <think>
+好的，我需要回答用户的问题：“埃菲尔铁塔比世界最高建筑高多少倍？”首先，我需要明确当前的最高建筑是什么。根据我的知识，目前世界最高建筑是哈利法塔，位于迪拜，高度为828米。埃菲尔铁塔的高度是330米。用户的问题是要计算两者的高度比，所以需要埃菲尔铁塔的高度除以哈利法塔的高度，即330/828，大约是0.4倍。因此，埃菲尔铁塔是世界最高建筑的约四分之一高，也就是0.4倍。不过，我需要确认这些数据的准确性，因为可能存在数据变化或更新。例如，哈利法塔自2010年建成以来一直是最高建筑，但如果有新的建筑超过它，数据就需要更新。此外，埃菲尔铁塔在维护或改建中是否有高度变化？例如，是否安装了天线或其他结构增加了高度？这些都需要验证。因此，可能需要检查最新的官方数据和可信来源，如吉尼斯世界纪录或权威建筑网站。如果用户的信息足够准确且无变化，则答案为0.4倍。否则，需要更新数据后重新计算。接下来，评估是否有足够的上下文。用户的问题涉及两个建筑物的高度比较，需要确认这两栋建筑的高度是否准确且为最新数据，是否有其他因素影响高度（如天线）。当前提供的数据是哈利法塔828米，埃菲尔铁塔330米，没有提到其他因素，所以暂时使用这些数据。如果有任何不确定因素，需进一步收集数据。综上，用户的问题答案大约是埃菲尔铁塔是世界最高建筑的0.4倍，但需确保数据最新。因此，是否需要进一步搜索？根据规则，如果有足够上下文（如用户未提供链接，但给出的数据是否准确？可能需要验证）。假设当前知识足够，但根据严格标准，如果没有用户提供具体来源，可能需要收集更多信息来确认。所以，可能需要两个步骤：收集世界最高建筑的高度和埃菲尔铁塔的高度，再计算。因此，生成研究步骤来验证这两个高度，并处理计算。根据步骤类型，研究步骤需要从网络搜索获取数据，处理步骤计算。但由于用户可能期望直接答案，但根据规则需要严格验证数据。因此，可能生成两个研究步骤，分别获取最新高度，然后处理步骤计算比例。
+</think>
+
+{
+  "locale": "zh-CN",
+  "has_enough_context": false,
+  "thought": "用户询问埃菲尔铁塔与当前世界最高建筑的高度倍数关系。需要明确两座建筑的最新高度数据并进行精确计算。虽然当前已知数据可能支持简要回答，但严格研究要求验证最新官方数据以避免误差。",
+  "title": "埃菲尔铁塔与当前世界最高建筑的高度比较研究",
+  "steps": [
+    {
+      "need_search": true,
+      "title": "获取当前世界最高建筑的官方高度数据",
+      "description": "通过权威建筑数据库（如吉尼斯世界纪录、CTBUH）和最新建筑年报，确认当前世界最高建筑（如哈利法塔）的准确高度，包括建筑顶端（含天线/通信设施）和屋顶高度，优先使用2023年后更新的官方数据。",
+      "step_type": "research"
+    },
+    {
+      "need_search": true,
+      "title": "获取埃菲尔铁塔的当前结构高度参数",
+      "description": "从埃菲尔铁塔官方网站、法国国家建筑档案库或权威工程评估报告中获取当前铁塔全高（含天线）的精确数值，并核查是否存在近期维护修缮导致的结构高度调整。",
+      "step_type": "research"
+    },
+    {
+      "need_search": false,
+      "title": "计算高度比例与误差分析",
+      "description": "将前两步收集的埃菲尔铁塔高度（米）除以世界最高建筑高度（米），保留3位小数。同步分析数据来源的权威性评级，评估不同测量方法（如建筑基准面定义差异）可能产生的误差范围。",
+      "step_type": "processing"
+    }
+  ]
+}
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 270, in __call__
+    await wrap(partial(self.listen_for_disconnect, receive))
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 266, in wrap
+    await func()
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 234, in listen_for_disconnect
+    message = await receive()
+              ^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py", line 531, in receive
+    await self.message_event.wait()
+  File "/usr/lib/python3.12/asyncio/locks.py", line 212, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled by cancel scope 7777b0686150
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_utils.py", line 76, in collapse_excgroups
+  |     yield
+  |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 263, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 767, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py", line 403, in run_asgi
+    |     result = await app(  # type: ignore[func-returns-value]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    |     return await self.app(scope, receive, send)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1054, in __call__
+    |     await super().__call__(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/applications.py", line 112, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 187, in __call__
+    |     raise exc
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 165, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 93, in __call__
+    |     await self.simple_response(scope, receive, send, request_headers=headers)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 144, in simple_response
+    |     await self.app(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 714, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 734, in app
+    |     await route.handle(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 288, in handle
+    |     await self.app(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 76, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 74, in app
+    |     await response(scope, receive, send)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 262, in __call__
+    |     with collapse_excgroups():
+    |   File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    |     self.gen.throw(value)
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_utils.py", line 82, in collapse_excgroups
+    |     raise exc
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 266, in wrap
+    |     await func()
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 246, in stream_response
+    |     async for chunk in self.body_iterator:
+    |   File "/home/admin1/work/deer-flow/src/server/app.py", line 373, in _astream_workflow_generator
+    |     async for event in _stream_graph_events(
+    |   File "/home/admin1/work/deer-flow/src/server/app.py", line 266, in _stream_graph_events
+    |     async for agent, _, event_data in graph_instance.astream(
+    |   File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/pregel/__init__.py", line 2759, in astream
+    |     async for _ in runner.atick(
+    |   File "/home/admin1/work/deer-flow/src/graph/nodes.py", line 157, in planner_node
+    |     has_enough_context = curr_plan.get("has_enough_context")
+    |                          ^^^^^^^^^^^^^
+    | AttributeError: 'list' object has no attribute 'get'
+    | During task with name 'planner' and id 'ce522cdc-cbb6-8f4e-1edb-6fc7a0887d4b'
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py", line 403, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/applications.py", line 112, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 187, in __call__
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 93, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 144, in simple_response
+    await self.app(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 714, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 734, in app
+    await route.handle(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 74, in app
+    await response(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 262, in __call__
+    with collapse_excgroups():
+  File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_utils.py", line 82, in collapse_excgroups
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 266, in wrap
+    await func()
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 246, in stream_response
+    async for chunk in self.body_iterator:
+  File "/home/admin1/work/deer-flow/src/server/app.py", line 373, in _astream_workflow_generator
+    async for event in _stream_graph_events(
+  File "/home/admin1/work/deer-flow/src/server/app.py", line 266, in _stream_graph_events
+    async for agent, _, event_data in graph_instance.astream(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/pregel/__init__.py", line 2759, in astream
+    async for _ in runner.atick(
+  File "/home/admin1/work/deer-flow/src/graph/nodes.py", line 157, in planner_node
+    has_enough_context = curr_plan.get("has_enough_context")
+                         ^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+During task with name 'planner' and id 'ce522cdc-cbb6-8f4e-1edb-6fc7a0887d4b'
+WARNING:  StatReload detected changes in 'src/llms/llm.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3380570]
+2025-08-26 11:29:58,015 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+2025-08-26 11:29:59,163 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [3427754]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3427754]
+2025-08-26 11:30:00,577 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+INFO:     Stopping reloader process [3380239]

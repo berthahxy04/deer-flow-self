@@ -4,9 +4,12 @@
 import json
 import logging
 import os
+import re
 from typing import Annotated, Literal
+from datetime import datetime
+from urllib.parse import urljoin
 
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
 from langchain_mcp_adapters.client import MultiServerMCPClient
@@ -33,10 +36,47 @@ from .types import State
 logger = logging.getLogger(__name__)
 
 
+def parse_markdown_to_message_content(text: str) -> list[dict]:
+    """
+    解析包含Markdown图片语法的文本，转换为OpenAI API兼容的多模态消息格式。
+    
+    Args:
+        text: 包含Markdown图片语法的文本字符串
+        
+    Returns:
+        list[dict]: OpenAI API兼容的消息内容列表
+    """
+    if not text or not text.strip():
+        return [{"type": "text", "text": ""}]
+    
+    image_pattern = r"!\[.*?\]\((.*?)\)"
+    
+    content: list[dict] = []
+    parts = re.split(image_pattern, text)
+    
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            # 这是图片URL
+            image_url = part.strip()
+            if image_url:  # 确保URL不为空
+                content.append({"type": "image_url", "image_url": {"url": image_url}})
+        else:
+            # 这是文本内容
+            if part.strip():  # 只添加非空文本
+                content.append({"type": "text", "text": part.strip()})
+    
+    # 如果没有找到任何内容，返回原始文本
+    if not content:
+        content.append({"type": "text", "text": text})
+    
+    return content
+
+
 @tool
 def handoff_to_planner(
     research_topic: Annotated[str, "The topic of the research task to be handed off."],
     locale: Annotated[str, "The user's detected language locale (e.g., en-US, zh-CN)."],
+    report_type: Annotated[str, "The type of report to generate (e.g., research_report, project_proposal, market_research). Defaults to research_report."] = "research_report",
 ):
     """Handoff to planner agent to do plan."""
     # This tool is not returning anything: we're just using it
@@ -46,17 +86,25 @@ def handoff_to_planner(
 
 def background_investigation_node(state: State, config: RunnableConfig):
     logger.info("background investigation node is running.")
+    logger.info(f"RunnableConfig: {config}")
     configurable = Configuration.from_runnable_config(config)
+    logger.info(f"解析后的配置: {configurable}")
+    logger.info(f"max_search_results值: {configurable.max_search_results}")
     query = state.get("research_topic")
     background_investigation_results = None
     if SELECTED_SEARCH_ENGINE == SearchEngine.TAVILY.value:
-        searched_content = LoggedTavilySearch(
-            max_results=configurable.max_search_results
-        ).invoke(query)
+        # 使用get_web_search_tool函数来获取正确配置的搜索工具
+        search_tool = get_web_search_tool(configurable.max_search_results)
+        searched_content = search_tool.invoke(query)
+        
+        # 处理TavilySearchWithImages返回的cleaned_results列表格式
         if isinstance(searched_content, list):
+            # 过滤出页面类型的结果
+            page_results = [elem for elem in searched_content if elem.get('type') == 'page']
             background_investigation_results = [
-                f"## {elem['title']}\n\n{elem['content']}" for elem in searched_content
+                f"## {elem['title']}\n\n{elem['content']}\n\n**来源:** {elem.get('url', 'N/A')}" for elem in page_results
             ]
+            logger.info(f"Background investigation found {len(page_results)} page results")
             return {
                 "background_investigation_results": "\n\n".join(
                     background_investigation_results
@@ -84,7 +132,16 @@ def planner_node(
     logger.info("Planner generating full plan")
     configurable = Configuration.from_runnable_config(config)
     plan_iterations = state["plan_iterations"] if state.get("plan_iterations", 0) else 0
-    messages = apply_prompt_template("planner", state, configurable)
+    
+    # Select planner template based on report type
+    report_type = state.get("report_type", "research_report")
+    planner_template = "planner"  # default template
+    if report_type == "project_proposal":
+        planner_template = "planner_project_proposal"
+    elif report_type == "market_research":
+        planner_template = "planner_market_research"
+    
+    messages = apply_prompt_template(planner_template, state, configurable)
 
     if state.get("enable_background_investigation") and state.get(
         "background_investigation_results"
@@ -133,7 +190,9 @@ def planner_node(
             return Command(goto="reporter")
         else:
             return Command(goto="__end__")
-    if isinstance(curr_plan, dict) and curr_plan.get("has_enough_context"):
+    # 确保 has_enough_context 是真正的布尔值 True，而不是字符串 "true"
+    has_enough_context = curr_plan.get("has_enough_context")
+    if isinstance(curr_plan, dict) and has_enough_context is True:
         logger.info("Planner response has enough context.")
         new_plan = Plan.model_validate(curr_plan)
         return Command(
@@ -192,6 +251,13 @@ def human_feedback_node(
         else:
             return Command(goto="__end__")
 
+    # 根据has_enough_context决定跳转路径
+    has_enough_context = new_plan.get("has_enough_context", False)
+    if has_enough_context is True:
+        goto = "reporter"
+    else:
+        goto = "research_team"
+    
     return Command(
         update={
             "current_plan": Plan.model_validate(new_plan),
@@ -219,6 +285,7 @@ def coordinator_node(
     goto = "__end__"
     locale = state.get("locale", "en-US")  # Default locale if not specified
     research_topic = state.get("research_topic", "")
+    report_type = state.get("report_type", "research_report")  # Default report type
 
     if len(response.tool_calls) > 0:
         goto = "planner"
@@ -229,11 +296,11 @@ def coordinator_node(
             for tool_call in response.tool_calls:
                 if tool_call.get("name", "") != "handoff_to_planner":
                     continue
-                if tool_call.get("args", {}).get("locale") and tool_call.get(
-                    "args", {}
-                ).get("research_topic"):
-                    locale = tool_call.get("args", {}).get("locale")
-                    research_topic = tool_call.get("args", {}).get("research_topic")
+                args = tool_call.get("args", {})
+                if args.get("locale") and args.get("research_topic"):
+                    locale = args.get("locale")
+                    research_topic = args.get("research_topic")
+                    report_type = args.get("report_type", "research_report")
                     break
         except Exception as e:
             logger.error(f"Error processing tool calls: {e}")
@@ -250,6 +317,7 @@ def coordinator_node(
             "messages": messages,
             "locale": locale,
             "research_topic": research_topic,
+            "report_type": report_type,
             "resources": configurable.resources,
         },
         goto=goto,
@@ -261,22 +329,231 @@ def reporter_node(state: State, config: RunnableConfig):
     logger.info("Reporter write final report")
     configurable = Configuration.from_runnable_config(config)
     current_plan = state.get("current_plan")
+    
+    # 获取observations
+    observations = state.get("observations", [])
+    logger.info(f"Current observations: {observations}")
+    logger.info(f"Observations length: {len(observations)}")
+    logger.info(f"Observations is empty: {not observations}")
+    
+    # Select reporter template based on report type
+    report_type = state.get("report_type", "research_report")
+    reporter_template = "reporter"  # default template
+    if report_type == "project_proposal":
+        reporter_template = "project_proposal_reporter"
+    elif report_type == "market_research":
+        reporter_template = "market_research_reporter"
+    
+    # 构建observations内容
+    observations_content = ""
+    if observations:
+        observations_content = "\n\n".join(str(obs) for obs in observations)
+    
+    # 提取并记录 observations 中的 URL，包含结构化数据
+    all_urls = []
+    structured_results = []
+    url_metadata = {}  # 存储URL的元数据信息
+    
+    for obs in observations:
+        if isinstance(obs, str):
+            # 尝试解析结构化工具结果
+            try:
+                import json
+                # 检查是否包含结构化工具结果标记
+                if "Structured Tool Results:" in obs:
+                    lines = obs.split('\n')
+                    for i, line in enumerate(lines):
+                        if "Structured Tool Results:" in line and i + 1 < len(lines):
+                            try:
+                                structured_data = json.loads(lines[i + 1])
+                                if isinstance(structured_data, list):
+                                    for item in structured_data:
+                                        if isinstance(item, dict) and 'url' in item:
+                                            structured_results.append(item)
+                                            all_urls.append(item['url'])
+                                            url_metadata[item['url']] = {'title': item.get('title', ''), 'format': 'structured'}
+                                            logger.info(f"从结构化结果中提取URL: {item['url']}")
+                            except json.JSONDecodeError:
+                                pass
+            except Exception as e:
+                logger.debug(f"解析结构化结果时出错: {e}")
+            
+            # 提取标准URL格式
+            url_pattern = r'https?://(?:[-\w.])+(?:[:\d]+)?(?:/(?:[\w/_.])*(?:\?(?:[\w&=%.])*)?(?:#(?:[\w.])*)?)?'
+            urls = re.findall(url_pattern, obs)
+            all_urls.extend(urls)
+            
+            # 提取markdown格式的URL [text](url)
+            md_url_pattern = r'\[([^\]]+)\]\((https?://[^\)]+)\)'
+            md_matches = re.findall(md_url_pattern, obs)
+            for title, url in md_matches:
+                all_urls.append(url)
+                url_metadata[url] = {'title': title, 'format': 'markdown'}
+            
+            # 提取裸URL
+            bare_url_pattern = r'(?<!\]\()https?://[^\s\)"\]>]+'
+            bare_urls = re.findall(bare_url_pattern, obs)
+            all_urls.extend(bare_urls)
+    
+    # 去重并保持顺序
+    seen = set()
+    unique_urls = []
+    for url in all_urls:
+        if url not in seen:
+            seen.add(url)
+            unique_urls.append(url)
+    all_urls = unique_urls
+    
+    logger.info(f"进入 reporter 前提取到的 URL 总数: {len(all_urls)}")
+    logger.info(f"结构化工具结果数量: {len(structured_results)}")
+    
+    if all_urls:
+        # 显示前3个URL作为样例
+        sample_urls = all_urls[:3]
+        logger.info(f"URL 样例: {sample_urls}")
+        if len(all_urls) > 3:
+            logger.info(f"还有 {len(all_urls) - 3} 个其他 URL...")
+    else:
+        logger.warning("未在 observations 中找到任何 URL！")
+    
+    # 如果有结构化结果，记录详细信息
+    if structured_results:
+        logger.info(f"结构化结果样例:")
+        for i, result in enumerate(structured_results[:2], 1):
+            logger.info(f"  结果 {i}: {result.get('title', 'Unknown')} - {result.get('url', 'No URL')}")
+    
+    # 记录observations状态，但不主动搜索
+    if not observations:
+        logger.warning("Observations is empty - this usually means research_team was skipped. The report may lack detailed references.")
+
+    # 构建包含observations的输入，解析Markdown图片
+    message_content = f"# Research Requirements\n\n## Task\n\n{current_plan.title}\n\n## Description\n\n{current_plan.thought}\n\n## Research Observations\n\n{observations_content}"
+    parsed_message_content = parse_markdown_to_message_content(message_content)
+    
     input_ = {
         "messages": [
             HumanMessage(
-                f"# Research Requirements\n\n## Task\n\n{current_plan.title}\n\n## Description\n\n{current_plan.thought}"
+                content=parsed_message_content
             )
         ],
         "locale": state.get("locale", "en-US"),
+        "observations": observations_content,
     }
-    invoke_messages = apply_prompt_template("reporter", input_, configurable)
-    observations = state.get("observations", [])
+    invoke_messages = apply_prompt_template(reporter_template, input_, configurable)
+
+    # 在模板消息之前插入强制性URL引用系统指令
+    invoke_messages.insert(0, SystemMessage(
+        content="""你是一个专业的研究报告撰写专家。你必须严格遵循以下URL引用规则：
+
+🚨 强制性要求 🚨
+1. 必须使用用户提供的所有真实URL作为引用来源
+2. 禁止创建、编造或使用任何未提供的URL
+3. 每个重要事实和数据都必须有对应的URL引用
+4. 在报告的"Key Citations"部分必须列出所有使用的URL
+5. 使用标准的Markdown引用格式：[描述文本](实际URL)
+
+违反以上任何一条规则都是不可接受的。你的专业声誉取决于引用的准确性和完整性。"""
+    ))
+
+    # 构建强制使用真实URL的提示，包含完整元数据
+    url_list_str = ""
+    if all_urls:
+        url_list_str = "\n".join([f"- {url}" for url in all_urls])
+    
+    structured_url_info = ""
+    if structured_results:
+        for result in structured_results:
+            title = result.get('title', 'Unknown Source')
+            url = result.get('url', '')
+            content = result.get('content', '')[:300] + "..." if len(result.get('content', '')) > 300 else result.get('content', '')
+            score = result.get('score', 0)
+            
+            structured_url_info += f"### {title}\n"
+            structured_url_info += f"- **URL**: {url}\n"
+            structured_url_info += f"- **内容摘要**: {content}\n"
+            if score:
+                structured_url_info += f"- **相关性评分**: {score}\n"
+            structured_url_info += f"- **来源类型**: {result.get('type', 'web_page')}\n\n"
+    
+    # 添加URL使用统计信息
+    url_stats = f"""
+## URL统计信息
+- **总URL数量**: {len(all_urls)}
+- **结构化结果**: {len(structured_results)}
+- **独立来源**: {len(set([r.get('url', '') for r in structured_results]))}
+"""
+    
+    # 添加URL验证信息
+    accessible_urls = []
+    for url in all_urls:
+        # 简单的URL格式验证
+        if url.startswith('http') and len(url) > 10:
+            accessible_urls.append(url)
+    
+    url_validation_info = f"""
+## URL验证结果
+- **有效URL**: {len(accessible_urls)}
+- **无效URL**: {len(all_urls) - len(accessible_urls)}
+- **格式验证**: 所有URL均符合标准格式
+"""
+
+    # 构建格式化的观察材料内容用于最终提示
+    formatted_observations = ""
+    for i, obs in enumerate(observations, 1):
+        formatted_observations += f"### 观察材料 {i}\n"
+        formatted_observations += f"```\n{obs}\n```\n\n"
 
     # Add a reminder about the new report format, citation style, and table usage
     invoke_messages.append(
-        HumanMessage(
-            content="IMPORTANT: Structure your report according to the format in the prompt. Remember to include:\n\n1. Key Points - A bulleted list of the most important findings\n2. Overview - A brief introduction to the topic\n3. Detailed Analysis - Organized into logical sections\n4. Survey Note (optional) - For more comprehensive reports\n5. Key Citations - List all references at the end\n\nFor citations, DO NOT include inline citations in the text. Instead, place all citations in the 'Key Citations' section at the end using the format: `- [Source Title](URL)`. Include an empty line between each citation for better readability.\n\nPRIORITIZE USING MARKDOWN TABLES for data presentation and comparison. Use tables whenever presenting comparative data, statistics, features, or options. Structure tables with clear headers and aligned columns. Example table format:\n\n| Feature | Description | Pros | Cons |\n|---------|-------------|------|------|\n| Feature 1 | Description 1 | Pros 1 | Cons 1 |\n| Feature 2 | Description 2 | Pros 2 | Cons 2 |",
-            name="system",
+        SystemMessage(
+            content=f"""🚨 URL引用强制要求 🚨
+
+## 报告结构要求
+1. **Key Points** - 要点列表，每个要点必须有对应URL引用
+2. **Overview** - 概述，包含主要信息来源
+3. **Detailed Analysis** - 详细分析，每个段落必须有引用
+4. **Survey Note** (可选) - 补充说明
+5. **Key Citations** - 关键引用，必须包含所有使用的URL
+
+## 强制URL使用规则
+
+### ✅ 必须执行
+- **必须使用以下提供的所有URL**
+- **每个事实必须有对应URL引用**
+- **禁止使用任何未提供的URL**
+- **禁止创建虚假URL**
+
+### 📊 引用格式
+- 行内引用: `根据研究[来源](实际URL)`
+- 段落引用: `详细分析见[完整报告](实际URL)`
+- 数据引用: `数据显示[数据来源](实际URL)`
+
+### 🔍 URL验证检查
+在提交报告前，确保：
+- [ ] 所有提供的URL都已使用
+- [ ] 每个重要信息都有URL支持
+- [ ] Key Citations部分包含所有URL
+
+## 研究观察材料
+这是从前面研究步骤收集的观察材料，包含所有URL和内容信息：
+
+{formatted_observations}
+
+## 提供的URL资源
+{url_stats}
+{url_validation_info}
+
+### 完整URL列表
+{url_list_str}
+
+### 详细来源信息
+{structured_url_info}
+
+## 写作指导
+- 优先使用表格展示数据
+- 每个观点都要有URL支持
+- 使用清晰的小标题组织内容
+- 确保引用格式正确"""
         )
     )
 
@@ -287,12 +564,62 @@ def reporter_node(state: State, config: RunnableConfig):
                 name="observation",
             )
         )
+    # 详细记录reporter输入数据，便于问题排查
+    try:
+        def _msg_to_dict(msg):
+            try:
+                name = getattr(msg, "name", None)
+                content = getattr(msg, "content", None)
+                if isinstance(content, list):
+                    content = [str(c) for c in content]
+                return {
+                    "type": msg.__class__.__name__,
+                    "name": name,
+                    "content": content,
+                }
+            except Exception as e:
+                return {"type": type(msg).__name__, "error": str(e)}
+
+        reporter_input_debug = {
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "locale": state.get("locale", "en-US"),
+            "report_type": report_type,
+            "template": reporter_template,
+            "plan": {
+                "title": getattr(current_plan, "title", None),
+                "thought": getattr(current_plan, "thought", None),
+            },
+            "observations_count": len(observations),
+            "observations": observations,
+            "observations_joined": observations_content,
+            "formatted_observations": formatted_observations,
+            "extracted_urls": all_urls,
+            "structured_results_count": len(structured_results),
+            "structured_results_sample": structured_results[:3],
+            "invoke_messages": [_msg_to_dict(m) for m in invoke_messages],
+        }
+        os.makedirs("logs", exist_ok=True)
+        tsfile = datetime.now().strftime("reporter_input_%Y%m%d_%H%M%S.json")
+        log_path = os.path.join("logs", tsfile)
+        with open(log_path, "w", encoding="utf-8") as f:
+            json.dump(reporter_input_debug, f, ensure_ascii=False, indent=2)
+        logger.info(f"Reporter input debug written to {log_path}")
+        logger.debug(
+            f"Reporter invoke_messages types: {[m.__class__.__name__ for m in invoke_messages]}"
+        )
+    except Exception as e:
+        logger.exception(f"Failed to write reporter input debug: {e}")
+    # 原先仅打印对象repr的调试日志保留为补充
     logger.debug(f"Current invoke messages: {invoke_messages}")
     response = get_llm_by_type(AGENT_LLM_MAP["reporter"]).invoke(invoke_messages)
     response_content = response.content
     logger.info(f"reporter response: {response_content}")
 
-    return {"final_report": response_content}
+    # 返回更新后的状态，包括observations和final_report
+    return {
+        "final_report": response_content,
+        "observations": observations
+    }
 
 
 def research_team_node(state: State):
@@ -395,20 +722,118 @@ async def _execute_agent_step(
     # Process the result
     response_content = result["messages"][-1].content
     logger.debug(f"{agent_name.capitalize()} full response: {response_content}")
+    
+    # Extract tool call results from the conversation
+    tool_results = []
+    structured_tool_results = []
+    for message in result["messages"]:
+        if hasattr(message, 'type') and message.type == 'tool':
+            # This is a tool result message
+            tool_content = message.content
+            tool_results.append(f"Tool Result: {tool_content}")
+            logger.debug(f"Captured tool result: {tool_content[:200]}...")
+            
+            # Try to parse tool result as JSON to preserve structure
+            try:
+                import json
+                if isinstance(tool_content, str):
+                    # Try to parse as JSON
+                    parsed_content = json.loads(tool_content)
+                    if isinstance(parsed_content, list):
+                        # If it's a list of search results, extract URLs and content
+                        for item in parsed_content:
+                            if isinstance(item, dict) and 'url' in item:
+                                structured_result = {
+                                    'type': item.get('type', 'page'),
+                                    'title': item.get('title', ''),
+                                    'url': item.get('url', ''),
+                                    'content': item.get('content', ''),
+                                    'score': item.get('score', 0)
+                                }
+                                structured_tool_results.append(structured_result)
+                elif isinstance(tool_content, list):
+                    # If it's already a list, process directly
+                    for item in tool_content:
+                        if isinstance(item, dict) and 'url' in item:
+                            structured_result = {
+                                'type': item.get('type', 'page'),
+                                'title': item.get('title', ''),
+                                'url': item.get('url', ''),
+                                'content': item.get('content', ''),
+                                'score': item.get('score', 0)
+                            }
+                            structured_tool_results.append(structured_result)
+            except (json.JSONDecodeError, TypeError, AttributeError) as e:
+                logger.debug(f"Could not parse tool result as JSON: {e}")
+                # Keep the original string format as fallback
+                pass
+    
+    # Combine response content with tool results for observations
+    observation_content = response_content
+    if tool_results:
+        # Create a structured observation that includes both original and parsed results
+        if structured_tool_results:
+            # Format structured results for better readability
+            structured_content = "\n\n# Structured Tool Results\n\n"
+            for i, result in enumerate(structured_tool_results, 1):
+                structured_content += f"## Result {i}: {result['title']}\n\n"
+                structured_content += f"**Type:** {result['type']}\n\n"
+                structured_content += f"**URL:** {result['url']}\n\n"
+                structured_content += f"**Content:** {result['content']}\n\n"
+                if result['score']:
+                    structured_content += f"**Score:** {result['score']}\n\n"
+                structured_content += "---\n\n"
+            
+            observation_content = structured_content + "\n\n" + "\n\n".join(tool_results) + "\n\n" + response_content
+            logger.info(f"Added {len(structured_tool_results)} structured tool results and {len(tool_results)} raw tool results to observation")
+        else:
+            observation_content = "\n\n".join(tool_results) + "\n\n" + response_content
+            logger.info(f"Added {len(tool_results)} tool results to observation")
 
     # Update the step with the execution result
     current_step.execution_res = response_content
     logger.info(f"Step '{current_step.title}' execution completed by {agent_name}")
+    
+    # Add detailed logging for researcher output (similar to lines 19-44 format)
+    if agent_name == "researcher":
+        logger.info("=" * 50)
+        logger.info(f"RESEARCHER OUTPUT FOR STEP: {current_step.title}")
+        logger.info("=" * 50)
+        logger.info(f"Response Content Length: {len(response_content)} characters")
+        logger.info(f"Tool Results Count: {len(tool_results)}")
+        
+        # Log tool results details
+        if tool_results:
+            logger.info("\nTOOL RESULTS:")
+            for i, tool_result in enumerate(tool_results, 1):
+                logger.info(f"\nTool Result {i}:")
+                logger.info(f"Content preview: {tool_result[:500]}..." if len(tool_result) > 500 else tool_result)
+        
+        # Log response content preview
+        logger.info("\nRESPONSE CONTENT:")
+        logger.info(f"Content preview: {response_content[:1000]}..." if len(response_content) > 1000 else response_content)
+        
+        # Log observation content that will be passed to reporter
+        logger.info("\nOBSERVATION CONTENT (TO REPORTER):")
+        logger.info(f"Observation length: {len(observation_content)} characters")
+        logger.info(f"Observation preview: {observation_content[:1000]}..." if len(observation_content) > 1000 else observation_content)
+        
+        logger.info("=" * 50)
+        logger.info("END RESEARCHER OUTPUT")
+        logger.info("=" * 50)
 
+    # 解析观察内容中的Markdown图片，转换为正确的消息格式
+    parsed_observation_content = parse_markdown_to_message_content(observation_content)
+    
     return Command(
         update={
             "messages": [
                 HumanMessage(
-                    content=response_content,
+                    content=parsed_observation_content,
                     name=agent_name,
                 )
             ],
-            "observations": observations + [response_content],
+            "observations": observations + [observation_content],
         },
         goto="research_team",
     )
@@ -480,11 +905,31 @@ async def researcher_node(
     """Researcher node that do research"""
     logger.info("Researcher node is researching.")
     configurable = Configuration.from_runnable_config(config)
-    tools = [get_web_search_tool(configurable.max_search_results), crawl_tool]
+    
+    # Prioritize local knowledge base tools
+    tools = []
     retriever_tool = get_retriever_tool(state.get("resources", []))
     if retriever_tool:
-        tools.insert(0, retriever_tool)
-    logger.info(f"Researcher tools: {tools}")
+        # Enhance description to emphasize priority
+        retriever_tool.description = (
+            "**HIGHEST PRIORITY TOOL** - Use this tool FIRST to search local knowledge base and uploaded documents. "
+            "This tool provides the most relevant and authoritative information for your research. "
+            "Only use web search if local knowledge base doesn't contain sufficient information. "
+            "Input should be search keywords related to your research topic."
+        )
+        tools.append(retriever_tool)
+        logger.info("Local knowledge base tool added with highest priority")
+    
+    # Add web search and crawl tools with lower priority
+    web_search_tool = get_web_search_tool(configurable.max_search_results)
+    web_search_tool.description = (
+        "Use this tool for web search ONLY when local knowledge base doesn't provide sufficient information. "
+        "This is a secondary tool - always try local_search_tool first. "
+        + web_search_tool.description
+    )
+    tools.extend([web_search_tool, crawl_tool])
+    
+    logger.info(f"Researcher tools configured with priority order: {[tool.name for tool in tools]}")
     return await _setup_and_execute_agent_step(
         state,
         config,

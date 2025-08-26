@@ -27,7 +27,7 @@ def test_default_configuration():
     assert config.resources == []
     assert config.max_plan_iterations == 1
     assert config.max_step_num == 3
-    assert config.max_search_results == 3
+    assert config.max_search_results == 20
     assert config.mcp_settings is None
 
 
@@ -79,28 +79,32 @@ def test_from_runnable_config_with_none_and_falsy(monkeypatch):
     # Should fall back to defaults for skipped/falsy values
     assert config.max_plan_iterations == 1
     assert config.max_step_num == 3
-    assert config.max_search_results == 3
+    assert config.max_search_results == 20
 
 
 def test_from_runnable_config_with_no_config():
     config = Configuration.from_runnable_config()
     assert config.max_plan_iterations == 1
     assert config.max_step_num == 3
-    assert config.max_search_results == 3
+    assert config.max_search_results == 20
     assert config.resources == []
     assert config.mcp_settings is None
 
 
-def test_get_recursion_limit_default():
+def test_get_recursion_limit_default(monkeypatch):
     from src.config.configuration import get_recursion_limit
 
+    # Clear any existing environment variable
+    monkeypatch.delenv("AGENT_RECURSION_LIMIT", raising=False)
     result = get_recursion_limit()
     assert result == 25
 
 
-def test_get_recursion_limit_custom_default():
+def test_get_recursion_limit_custom_default(monkeypatch):
     from src.config.configuration import get_recursion_limit
 
+    # Clear any existing environment variable
+    monkeypatch.delenv("AGENT_RECURSION_LIMIT", raising=False)
     result = get_recursion_limit(50)
     assert result == 50
 

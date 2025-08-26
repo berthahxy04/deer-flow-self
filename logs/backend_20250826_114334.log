@@ -1,0 +1,324 @@
+2025-08-26 11:43:35,778 - __main__ - INFO - Checkpoint warnings have been hidden
+2025-08-26 11:43:35,778 - __main__ - INFO - Starting DeerFlow API server on localhost:8000
+INFO:     Will watch for changes in these directories: ['/home/admin1/work/deer-flow']
+INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [3530601] using StatReload
+已启用 Checkpoint 警告过滤器，相关警告信息将被隐藏
+2025-08-26 11:43:36,756 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [3530713]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:33336 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33336 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33336 - "OPTIONS /api/chat/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33336 - "POST /api/chat/stream HTTP/1.1" 200 OK
+2025-08-26 11:43:52,743 - src.config.configuration - INFO - Recursion limit set to: 30
+2025-08-26 11:43:52,745 - src.graph.nodes - INFO - Coordinator talking.
+2025-08-26 11:43:53,824 - httpx - INFO - HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:43:58,970 - src.graph.nodes - INFO - Planner generating full plan
+2025-08-26 11:44:00,399 - httpx - INFO - HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:45:08,654 - src.graph.nodes - INFO - Planner response: {
+  "locale": "zh-CN",
+  "has_enough_context": false,
+  "thought": "用户询问特斯拉电池的平均寿命比汽油发动机长多少年。这个问题需要精确的寿命数据对比，但存在多个关键问题：1) 电池寿命通常以容量衰减百分比衡量(如降至80%)，而发动机寿命以完全失效为标准，定义不一致；2) 特斯拉电池实际寿命受充电习惯、气候等多因素影响；3) 汽油发动机寿命因品牌、维护差异巨大；4) 缺乏权威的直接比较研究。现有知识只有大致范围(电池8-15年，发动机10-15年)，但缺少具体数据点、统计来源和标准化比较框架，无法给出准确年限差值。",
+  "title": "特斯拉电池与汽油发动机寿命对比研究",
+  "steps": [
+    {
+      "need_search": true,
+      "title": "特斯拉电池实际寿命数据收集",
+      "description": "收集特斯拉各车型( Model 3/Y/S/X)电池在真实使用环境下的寿命数据：1) 第三方研究机构(如Consumer Reports、JD Power)的电池衰减报告，需包含具体容量保持率数据(如8年/16万公里后剩余容量百分比)；2) 特斯拉官方保修政策与实际用户反馈对比(重点收集电池模块更换案例的时间/里程数据)；3) 影响寿命的关键变量数据(快充频率、极端温度暴露、日常行驶里程等对衰减率的影响系数)；4) 电池健康度降至70%/80%的平均时间分布统计。需获取至少3个独立数据集，包含样本量、研究周期和地域分布信息。",
+      "step_type": "research"
+    },
+    {
+      "need_search": true,
+      "title": "汽油发动机平均寿命基准数据收集",
+      "description": "收集传统汽油发动机的可靠寿命数据：1) 主流制造商(丰田、本田、福特等)发动机的平均寿命统计(以完全失效或大修为节点)，需区分不同排量和车型；2) 行业报告(如AAA、Motor & Equipment Manufacturers Association)中的发动机故障率数据，包含10万/15万/20万英里故障分布；3) 影响寿命的关键因素量化数据(机油更换频率、驾驶习惯、燃油质量对寿命的影响程度)；4) 发动机'有效寿命'定义标准(如功率下降20%的时间点)。必须获取美国汽车协会(2023)、 Edmunds可靠性报告等权威来源的具体数值，排除改装车和极端使用案例。",
+      "step_type": "research"
+    },
+    {
+      "need_search": true,
+      "title": "寿命比较框架与标准化数据收集",
+      "description": "收集使两者可比的标准化数据：1) 电动车电池与内燃机的'功能等效寿命'定义研究(如将电池容量80%衰减点对应发动机功率20%下降点)；2) 同等使用强度下的对比研究(年均1.5万公里行驶条件下，两者性能退化曲线对比)；3) 第三方机构(如ICCT国际清洁交通委员会)的全生命周期分析报告，包含15年使用周期内关键性能指标变化；4) 电池更换成本与发动机大修成本的时间节点比较数据。重点获取将不同技术寿命指标转换为统一时间单位(年)的方法论，以及考虑维护成本后的'经济寿命'差异数据。",
+      "step_type": "research"
+    }
+  ]
+}
+INFO:     127.0.0.1:43508 - "POST /api/chat/stream HTTP/1.1" 200 OK
+2025-08-26 11:45:21,026 - src.config.configuration - INFO - Recursion limit set to: 30
+2025-08-26 11:45:21,029 - src.graph.nodes - INFO - Plan is accepted by user.
+2025-08-26 11:45:21,033 - src.graph.nodes - INFO - Research team is collaborating on tasks.
+2025-08-26 11:45:21,037 - src.graph.nodes - INFO - Researcher node is researching.
+2025-08-26 11:45:21,041 - src.tools.search - INFO - Tavily search configuration loaded: include_domains=[], exclude_domains=['example.com', 'test.com', 'fake-news.com', 'spam-site.com', 'clickbait.com']
+2025-08-26 11:45:21,042 - src.graph.nodes - INFO - Researcher tools configured with priority order: ['web_search', 'crawl_tool']
+2025-08-26 11:45:21,055 - src.graph.nodes - INFO - Executing step: 特斯拉电池实际寿命数据收集, agent: researcher
+2025-08-26 11:45:21,055 - src.graph.nodes - INFO - Recursion limit set to: 30
+2025-08-26 11:45:21,055 - src.graph.nodes - INFO - Agent input: {'messages': [HumanMessage(content='# Research Topic\n\n特斯拉电池与汽油发动机寿命对比研究\n\n# Current Step\n\n## Title\n\n特斯拉电池实际寿命数据收集\n\n## Description\n\n收集特斯拉各车型( Model 3/Y/S/X)电池在真实使用环境下的寿命数据：1) 第三方研究机构(如Consumer Reports、JD Power)的电池衰减报告，需包含具体容量保持率数据(如8年/16万公里后剩余容量百分比)；2) 特斯拉官方保修政策与实际用户反馈对比(重点收集电池模块更换案例的时间/里程数据)；3) 影响寿命的关键变量数据(快充频率、极端温度暴露、日常行驶里程等对衰减率的影响系数)；4) 电池健康度降至70%/80%的平均时间分布统计。需获取至少3个独立数据集，包含样本量、研究周期和地域分布信息。\n\n## Locale\n\nzh-CN', additional_kwargs={}, response_metadata={}), HumanMessage(content='IMPORTANT: DO NOT include inline citations in the text. Instead, track all sources and include a References section at the end using link reference format. Include an empty line between each citation for better readability. Use this format for each reference:\n- [Source Title](URL)\n\n- [Another Source](URL)', additional_kwargs={}, response_metadata={}, name='system')]}
+2025-08-26 11:45:22,140 - httpx - INFO - HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:45:57,893 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 开始处理搜索结果: 总共 10 个URL
+2025-08-26 11:45:57,893 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 配置参数: 最低评分阈值=0.1, 最大页面结果=10, URL验证=True, 智能筛选=True
+2025-08-26 11:45:57,893 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 1/10: Wikipedia 特斯拉Model Y - 維基百科，自由的百科全書...
+2025-08-26 11:45:57,893 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://zh.wikipedia.org/zh-tw/特斯拉Model_Y
+2025-08-26 11:45:57,893 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9858
+2025-08-26 11:45:57,893 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:29,944 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: Connection Error (响应时间: 0.00s)
+2025-08-26 11:46:29,944 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:29,944 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 2/10: Tesla Model 3 - Consumer Reports...
+2025-08-26 11:46:29,944 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cars/tesla/model-3
+2025-08-26 11:46:29,944 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9852
+2025-08-26 11:46:29,944 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:31,074 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 1.13s)
+2025-08-26 11:46:31,074 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:31,074 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 3/10: 2025 Tesla Model Y Reviews, Ratings, Prices - Cons...
+2025-08-26 11:46:31,075 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cars/tesla/model-y/2025/overview/
+2025-08-26 11:46:31,075 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9832
+2025-08-26 11:46:31,075 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:31,604 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.53s)
+2025-08-26 11:46:31,604 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:31,604 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 4/10: 2025 Tesla Model 3 Road Test Report - Consumer Rep...
+2025-08-26 11:46:31,604 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cars/tesla/model-3/2025/road-test-report/
+2025-08-26 11:46:31,604 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9826
+2025-08-26 11:46:31,604 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:32,145 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.54s)
+2025-08-26 11:46:32,145 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:32,145 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 5/10: 2022 Tesla Model 3 Reliability - Consumer Reports...
+2025-08-26 11:46:32,145 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cars/tesla/model-3/2022/reliability/
+2025-08-26 11:46:32,145 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9771
+2025-08-26 11:46:32,145 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:32,657 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.51s)
+2025-08-26 11:46:32,657 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:32,657 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 6/10: Consumer Reports First Drive: The Freshened Tesla ...
+2025-08-26 11:46:32,657 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cars/hybrids-evs/2026-tesla-model-y-review-a4126153571/
+2025-08-26 11:46:32,657 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9770
+2025-08-26 11:46:32,657 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:33,114 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.46s)
+2025-08-26 11:46:33,114 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:33,114 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 7/10: 2025 Tesla Model 3 Reviews, Ratings, Prices - Cons...
+2025-08-26 11:46:33,114 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cars/tesla/model-3/2025/overview/
+2025-08-26 11:46:33,114 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9753
+2025-08-26 11:46:33,114 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:33,569 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.46s)
+2025-08-26 11:46:33,569 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:33,569 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 8/10: Tesla China Model Y – 电动中型 SUV | 特斯拉中国...
+2025-08-26 11:46:33,569 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.tesla.cn/modely
+2025-08-26 11:46:33,569 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9733
+2025-08-26 11:46:33,569 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:35,788 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 2.22s)
+2025-08-26 11:46:35,788 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:35,788 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 9/10: CR's Guide to EV / PHEV Performance Ratings - Cons...
+2025-08-26 11:46:35,788 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://data.consumerreports.org/reports/crs-guide-to-ev-phev-performance-ratings/
+2025-08-26 11:46:35,788 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9687
+2025-08-26 11:46:35,788 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:42,551 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 6.76s)
+2025-08-26 11:46:42,551 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:42,551 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 10/10: Consumer Reports Tesla Model S Review | Tesla Mode...
+2025-08-26 11:46:42,551 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.consumerreports.org/cro/magazine/2013/07/tesla-model-s-review/index.htm
+2025-08-26 11:46:42,551 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.9677
+2025-08-26 11:46:42,551 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 1.05s)
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - ============================================================
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 搜索结果处理完成 - 汇总统计:
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   📊 总URL数量: 10
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 可访问URL: 2
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 不可访问URL: 8
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔽 评分过滤: 0
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   📄 最终页面结果: 10
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🖼️ 最终图片结果: 0
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ⏱️ 平均响应时间: 1.37s
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   📈 URL可访问率: 20.0%
+2025-08-26 11:46:43,606 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - ============================================================
+2025-08-26 11:47:21,244 - httpx - INFO - HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:47:40,065 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 开始处理搜索结果: 总共 10 个URL
+2025-08-26 11:47:40,065 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 配置参数: 最低评分阈值=0.1, 最大页面结果=10, URL验证=True, 智能筛选=True
+2025-08-26 11:47:40,065 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 1/10: 特斯拉三元锂电池衰减研究报告》一篇就够了，千篇一律不如深入探究...
+2025-08-26 11:47:40,065 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://zhuanlan.zhihu.com/p/1905408669069345294
+2025-08-26 11:47:40,065 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.8256
+2025-08-26 11:47:40,065 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:40,195 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.13s)
+2025-08-26 11:47:40,196 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:40,196 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 2/10: 为什么特斯拉跑16万公里，电池才衰减2.5%？ - 知乎专栏...
+2025-08-26 11:47:40,196 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://zhuanlan.zhihu.com/p/91568826
+2025-08-26 11:47:40,196 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.8016
+2025-08-26 11:47:40,196 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:40,277 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 403 (响应时间: 0.08s)
+2025-08-26 11:47:40,277 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:40,277 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 3/10: 对比超万辆特斯拉数据机构研究表明快充不影响电池寿命 - 汽车...
+2025-08-26 11:47:40,277 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://auto.cfbond.com/2023/08/31/wap_991024929.html
+2025-08-26 11:47:40,277 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.7019
+2025-08-26 11:47:40,277 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:40,564 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 0.29s)
+2025-08-26 11:47:40,564 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:40,564 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 4/10: 特斯拉首批车主电池更换潮起：续航焦虑还是品质保障？-有驾 - 真车评...
+2025-08-26 11:47:40,565 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://youjia-pc.bdstatic.com/article/10122934082261111600.html
+2025-08-26 11:47:40,565 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.6801
+2025-08-26 11:47:40,565 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:42,552 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 1.99s)
+2025-08-26 11:47:42,553 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:42,553 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 5/10: 换电池=买辆车？特斯拉车主：衰减极低质保长，电池压根不担心！...
+2025-08-26 11:47:42,553 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.shifair.com/informationDetails/180069.html
+2025-08-26 11:47:42,553 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.6504
+2025-08-26 11:47:42,553 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:42,802 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 验证结果: HTTP 404 (响应时间: 0.25s)
+2025-08-26 11:47:42,802 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:42,802 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 6/10: 特斯拉三电技术领先业界五年，修车师傅直呼牛 - 易车号...
+2025-08-26 11:47:42,802 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://hao.yiche.com/wenzhang/101229367/
+2025-08-26 11:47:42,802 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.6036
+2025-08-26 11:47:42,802 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:43,362 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 0.56s)
+2025-08-26 11:47:43,362 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:43,362 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 7/10: [PDF] 如何理解特斯拉的当下与未来？...
+2025-08-26 11:47:43,362 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://pdf.dfcfw.com/pdf/H3_AP202404191630636522_1.pdf
+2025-08-26 11:47:43,362 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.5118
+2025-08-26 11:47:43,362 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:43,617 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 0.25s)
+2025-08-26 11:47:43,617 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:43,617 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 8/10: 后悔率逐年提高消费者对电动汽车有何不满？...
+2025-08-26 11:47:43,617 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: http://www.cnautonews.com/shendu/2025/05/19/detail_20250519375958.html
+2025-08-26 11:47:43,617 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.5002
+2025-08-26 11:47:43,617 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:43,848 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 0.23s)
+2025-08-26 11:47:43,849 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:43,849 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 9/10: [PDF] 特斯拉电动化技术源分析...
+2025-08-26 11:47:43,849 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: http://pdf.dfcfw.com/pdf/H3_AP202006031382035254_1.pdf
+2025-08-26 11:47:43,849 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.4676
+2025-08-26 11:47:43,849 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:43,903 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 0.05s)
+2025-08-26 11:47:43,904 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:43,904 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理URL 10/10: [PDF] 2024汽车电动化报告 - 普华永道...
+2025-08-26 11:47:43,904 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   URL: https://www.pwccn.com/zh/automotive/vehicle-electrification-report-nov2024.pdf
+2025-08-26 11:47:43,904 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   评分: 0.2235
+2025-08-26 11:47:43,904 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔍 验证URL可访问性...
+2025-08-26 11:47:46,032 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 验证结果: HTTP 200 (响应时间: 2.13s)
+2025-08-26 11:47:46,032 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 已添加到结果列表
+2025-08-26 11:47:46,032 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理图片结果: 总共 3 个图片
+2025-08-26 11:47:46,032 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理图片 1/3: 无描述...
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   图片URL: x-raw-image:///b48d91a680caa47590293e56d9238d849f9434526bd767c182fafa379f2df8ec
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 图片验证: Invalid URL format
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理图片 2/3: 无描述...
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   图片URL: x-raw-image:///38c3cc30fdcb3c72eb6c5ace2c13219f8a23c9631e75ddb968e07df03422a1aa
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 图片验证: Invalid URL format
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 处理图片 3/3: 无描述...
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   图片URL: x-raw-image:///8887a33718fe7fde347bda1f03905027e8e172f247101082fe031630c367a4b2
+2025-08-26 11:47:46,033 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 图片验证: Invalid URL format
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - ============================================================
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - 搜索结果处理完成 - 汇总统计:
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   📊 总URL数量: 10
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ✅ 可访问URL: 7
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ❌ 不可访问URL: 3
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🔽 评分过滤: 0
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   📄 最终页面结果: 10
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   🖼️ 最终图片结果: 3
+2025-08-26 11:47:46,034 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   ⏱️ 平均响应时间: 0.60s
+2025-08-26 11:47:46,035 - src.tools.tavily_search.tavily_search_api_wrapper - INFO -   📈 URL可访问率: 70.0%
+2025-08-26 11:47:46,035 - src.tools.tavily_search.tavily_search_api_wrapper - INFO - ============================================================
+2025-08-26 11:47:47,952 - httpx - INFO - HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 400 Bad Request"
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py", line 403, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/applications.py", line 112, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 187, in __call__
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 93, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 144, in simple_response
+    await self.app(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 714, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 734, in app
+    await route.handle(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 74, in app
+    await response(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 262, in __call__
+    with collapse_excgroups():
+  File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_utils.py", line 82, in collapse_excgroups
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 266, in wrap
+    await func()
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 246, in stream_response
+    async for chunk in self.body_iterator:
+  File "/home/admin1/work/deer-flow/src/server/app.py", line 373, in _astream_workflow_generator
+    async for event in _stream_graph_events(
+  File "/home/admin1/work/deer-flow/src/server/app.py", line 266, in _stream_graph_events
+    async for agent, _, event_data in graph_instance.astream(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/pregel/__init__.py", line 2759, in astream
+    async for _ in runner.atick(
+  File "/home/admin1/work/deer-flow/src/graph/nodes.py", line 890, in researcher_node
+    return await _setup_and_execute_agent_step(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/src/graph/nodes.py", line 856, in _setup_and_execute_agent_step
+    return await _execute_agent_step(state, agent, agent_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/src/graph/nodes.py", line 678, in _execute_agent_step
+    result = await agent.ainvoke(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/pregel/__init__.py", line 2892, in ainvoke
+    async for chunk in self.astream(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/pregel/__init__.py", line 2759, in astream
+    async for _ in runner.atick(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/prebuilt/chat_agent_executor.py", line 763, in acall_model
+    response = cast(AIMessage, await model_runnable.ainvoke(state, config))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/runnables/base.py", line 3089, in ainvoke
+    input_ = await coro_with_context(part(), context, create_task=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/runnables/base.py", line 5444, in ainvoke
+    return await self.bound.ainvoke(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 394, in ainvoke
+    llm_result = await self.agenerate_prompt(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 968, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 926, in agenerate
+    raise exceptions[0]
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 1083, in _agenerate_with_cache
+    async for chunk in self._astream(messages, stop=stop, **kwargs):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 2493, in _astream
+    async for chunk in super()._astream(*args, **kwargs):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 1111, in _astream
+    response = await self.async_client.create(**payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py", line 2028, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1748, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1555, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'code': 'invalid_parameter_error', 'param': None, 'message': '<400> InternalError.Algo.InvalidParameter: Range of input length should be [1, 126976]', 'type': 'invalid_request_error'}, 'id': 'chatcmpl-d83684de-d144-974f-9362-70e0d6ce4156', 'request_id': 'd83684de-d144-974f-9362-70e0d6ce4156'}
+During task with name 'agent' and id 'd315f3cb-1db8-18f9-cbe9-0563c495a006'
+During task with name 'researcher' and id '7797c8e3-5e9b-3d5e-3984-709cf7a140d4'
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3530713]
+2025-08-26 11:54:23,648 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+INFO:     Stopping reloader process [3530601]

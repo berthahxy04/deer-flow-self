@@ -1,0 +1,38 @@
+2025-08-26 14:18:08,475 - __main__ - INFO - Checkpoint warnings have been hidden
+2025-08-26 14:18:08,475 - __main__ - INFO - Starting DeerFlow API server on localhost:8000
+INFO:     Will watch for changes in these directories: ['/home/admin1/work/deer-flow']
+INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [66932] using StatReload
+已启用 Checkpoint 警告过滤器，相关警告信息将被隐藏
+2025-08-26 14:18:09,468 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [67114]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:44944 - "GET /health HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49330 - "GET /api/config HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'test_image_fix.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [67114]
+2025-08-26 14:20:23,921 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+2025-08-26 14:20:25,105 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [93113]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'src/config/agents.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [93113]
+2025-08-26 14:20:29,225 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+2025-08-26 14:20:30,397 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [94087]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [94087]
+2025-08-26 14:20:35,019 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+INFO:     Stopping reloader process [66932]

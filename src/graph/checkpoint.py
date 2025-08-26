@@ -39,7 +39,8 @@ class ChatStreamManager:
             db_uri: Database connection URI. Supports MongoDB (mongodb://) and PostgreSQL (postgresql://)
                    If None, uses LANGGRAPH_CHECKPOINT_DB_URL env var or defaults to localhost
         """
-        self.logger = logging.getLogger(__name__)
+        # 使用模块级别的logger，这样可以被CheckpointWarningFilter捕获
+        self.logger = logging.getLogger('src.graph.checkpoint')
         self.store = InMemoryStore()
         self.checkpoint_saver = checkpoint_saver
         # Use provided URI or fall back to environment variable or default
@@ -344,10 +345,18 @@ class ChatStreamManager:
 
 # Global instance for backward compatibility
 # TODO: Consider using dependency injection instead of global instance
-_default_manager = ChatStreamManager(
-    checkpoint_saver=get_bool_env("LANGGRAPH_CHECKPOINT_SAVER", False),
-    db_uri=get_str_env("LANGGRAPH_CHECKPOINT_DB_URL", "mongodb://localhost:27017"),
-)
+_default_manager = None
+
+
+def _get_default_manager():
+    """延迟初始化全局管理器实例，避免在模块导入时触发警告"""
+    global _default_manager
+    if _default_manager is None:
+        _default_manager = ChatStreamManager(
+            checkpoint_saver=get_bool_env("LANGGRAPH_CHECKPOINT_SAVER", False),
+            db_uri=get_str_env("LANGGRAPH_CHECKPOINT_DB_URL", "mongodb://localhost:27017"),
+        )
+    return _default_manager
 
 
 def chat_stream_message(thread_id: str, message: str, finish_reason: str) -> bool:
@@ -364,9 +373,11 @@ def chat_stream_message(thread_id: str, message: str, finish_reason: str) -> boo
     """
     checkpoint_saver = get_bool_env("LANGGRAPH_CHECKPOINT_SAVER", False)
     if checkpoint_saver:
-        return _default_manager.process_stream_message(
+        return _get_default_manager().process_stream_message(
             thread_id, message, finish_reason
         )
     else:
-        logging.warning("Checkpoint saver is disabled, message not processed")
+        # 使用模块级别的logger，这样可以被CheckpointWarningFilter捕获
+        logger = logging.getLogger('src.graph.checkpoint')
+        logger.warning("Checkpoint saver is disabled, message not processed")
         return False

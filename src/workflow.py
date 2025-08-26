@@ -13,9 +13,40 @@ logging.basicConfig(
 )
 
 
+class CheckpointWarningFilter(logging.Filter):
+    """过滤器，用于隐藏 Checkpoint saver is disabled 相关的警告信息"""
+    
+    def filter(self, record):
+        """过滤掉包含 'Checkpoint saver is disabled' 的日志记录"""
+        if record.levelno == logging.WARNING:
+            message = record.getMessage()
+            if "Checkpoint saver is disabled" in message:
+                return False
+        return True
+
+
 def enable_debug_logging():
     """Enable debug level logging for more detailed execution information."""
     logging.getLogger("src").setLevel(logging.DEBUG)
+
+
+def hide_checkpoint_warnings():
+    """隐藏 Checkpoint saver is disabled 相关的警告信息"""
+    checkpoint_filter = CheckpointWarningFilter()
+    
+    # 为根日志记录器添加过滤器
+    root_logger = logging.getLogger()
+    root_logger.addFilter(checkpoint_filter)
+    
+    # 为 src 模块的日志记录器添加过滤器
+    src_logger = logging.getLogger("src")
+    src_logger.addFilter(checkpoint_filter)
+    
+    # 为 checkpoint 模块专门添加过滤器
+    checkpoint_logger = logging.getLogger("src.graph.checkpoint")
+    checkpoint_logger.addFilter(checkpoint_filter)
+    
+    print("已启用 Checkpoint 警告过滤器，相关警告信息将被隐藏")
 
 
 logger = logging.getLogger(__name__)

@@ -41,7 +41,7 @@
       "maxStepsOfPlan": "研究计划的最大步骤数",
       "maxStepsDescription": "默认情况下，每个研究计划有 3 个步骤。",
       "maxSearchResults": "最大搜索结果数",
-      "maxSearchResultsDescription": "默认情况下，每个搜索步骤有 3 个结果。"
+      "maxSearchResultsDescription": "默认情况下，每个搜索步骤有 20 个结果。"
     },
     "mcp": {
       "title": "MCP 服务器",
@@ -66,7 +66,11 @@
       "news": "新闻",
       "newsDesc": "事实、简明、公正的新闻风格",
       "socialMedia": "社交媒体",
-      "socialMediaDesc": "简洁有趣，易于传播"
+      "socialMediaDesc": "简洁有趣，易于传播",
+      "projectProposal": "立项报告",
+      "projectProposalDesc": "项目立项申请，包含背景、目标、方案和预期成果",
+      "marketResearch": "市场调研",
+      "marketResearchDesc": "市场分析报告，包含行业现状、竞争格局和发展趋势"
     }
   },
   "footer": {

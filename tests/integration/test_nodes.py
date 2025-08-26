@@ -509,6 +509,25 @@ def test_human_feedback_node_not_enough_context(monkeypatch, mock_state_base):
     assert result.update["current_plan"]["has_enough_context"] is False
 
 
+def test_human_feedback_node_has_enough_context(monkeypatch, mock_state_base):
+    # Plan has enough context, should goto reporter
+    plan = {
+        "has_enough_context": True,
+        "title": "Test Plan",
+        "thought": "Test Thought",
+        "steps": [],
+        "locale": "en-US",
+    }
+    state = dict(mock_state_base)
+    state["current_plan"] = json.dumps(plan)
+    state["auto_accepted_plan"] = True
+    result = human_feedback_node(state)
+    assert isinstance(result, Command)
+    assert result.goto == "reporter"
+    assert result.update["plan_iterations"] == 1
+    assert result.update["current_plan"]["has_enough_context"] is True
+
+
 @pytest.fixture
 def mock_state_coordinator():
     return {

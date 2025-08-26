@@ -11,7 +11,7 @@ import asyncio
 from InquirerPy import inquirer
 
 from src.config.questions import BUILT_IN_QUESTIONS, BUILT_IN_QUESTIONS_ZH_CN
-from src.workflow import run_agent_workflow_async
+from src.workflow import run_agent_workflow_async, hide_checkpoint_warnings
 
 
 def ask(
@@ -20,6 +20,7 @@ def ask(
     max_plan_iterations=1,
     max_step_num=3,
     enable_background_investigation=True,
+    hide_checkpoint_warnings_flag=False,
 ):
     """Run the agent workflow with the given question.
 
@@ -29,7 +30,12 @@ def ask(
         max_plan_iterations: Maximum number of plan iterations
         max_step_num: Maximum number of steps in a plan
         enable_background_investigation: If True, performs web search before planning to enhance context
+        hide_checkpoint_warnings_flag: If True, hides 'Checkpoint saver is disabled' warning messages
     """
+    # 如果启用了隐藏 checkpoint 警告的选项，则应用过滤器
+    if hide_checkpoint_warnings_flag:
+        hide_checkpoint_warnings()
+    
     asyncio.run(
         run_agent_workflow_async(
             user_input=question,
@@ -46,6 +52,7 @@ def main(
     max_plan_iterations=1,
     max_step_num=3,
     enable_background_investigation=True,
+    hide_checkpoint_warnings_flag=False,
 ):
     """Interactive mode with built-in questions.
 
@@ -54,6 +61,7 @@ def main(
         debug: If True, enables debug level logging
         max_plan_iterations: Maximum number of plan iterations
         max_step_num: Maximum number of steps in a plan
+        hide_checkpoint_warnings_flag: If True, hides 'Checkpoint saver is disabled' warning messages
     """
     # First select language
     language = inquirer.select(
@@ -93,6 +101,7 @@ def main(
         max_plan_iterations=max_plan_iterations,
         max_step_num=max_step_num,
         enable_background_investigation=enable_background_investigation,
+        hide_checkpoint_warnings_flag=hide_checkpoint_warnings_flag,
     )
 
 
@@ -124,6 +133,12 @@ if __name__ == "__main__":
         dest="enable_background_investigation",
         help="Disable background investigation before planning",
     )
+    parser.add_argument(
+        "--hide-checkpoint-warnings",
+        action="store_true",
+        dest="hide_checkpoint_warnings_flag",
+        help="Hide 'Checkpoint saver is disabled' warning messages",
+    )
 
     args = parser.parse_args()
 
@@ -134,6 +149,7 @@ if __name__ == "__main__":
             max_plan_iterations=args.max_plan_iterations,
             max_step_num=args.max_step_num,
             enable_background_investigation=args.enable_background_investigation,
+            hide_checkpoint_warnings_flag=args.hide_checkpoint_warnings_flag,
         )
     else:
         # Parse user input from command line arguments or user input
@@ -153,4 +169,5 @@ if __name__ == "__main__":
             max_plan_iterations=args.max_plan_iterations,
             max_step_num=args.max_step_num,
             enable_background_investigation=args.enable_background_investigation,
+            hide_checkpoint_warnings_flag=args.hide_checkpoint_warnings_flag,
         )

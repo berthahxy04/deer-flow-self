@@ -104,7 +104,13 @@ class TestTavilySearchWithImages:
         )
 
         mock_api_wrapper.clean_results_with_images.assert_called_once_with(
-            sample_raw_results
+            sample_raw_results,
+            min_score_threshold=0.1,
+            max_page_results=None,
+            max_image_results=None,
+            validate_urls=True,
+            log_detailed_results=True,
+            enable_smart_filtering=True
         )
 
     def test_run_exception(self, search_tool, mock_api_wrapper):
@@ -147,7 +153,13 @@ class TestTavilySearchWithImages:
         )
 
         mock_api_wrapper.clean_results_with_images.assert_called_once_with(
-            sample_raw_results
+            sample_raw_results,
+            min_score_threshold=0.1,
+            max_page_results=None,
+            max_image_results=None,
+            validate_urls=True,
+            log_detailed_results=True,
+            enable_smart_filtering=True
         )
 
     @pytest.mark.asyncio

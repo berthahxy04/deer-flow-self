@@ -1,0 +1,14 @@
+2025-08-25 15:36:09,685 - __main__ - INFO - Starting DeerFlow API server on localhost:8000
+INFO:     Will watch for changes in these directories: ['/home/admin1/work/deer-flow']
+INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [481687] using StatReload
+2025-08-25 15:36:10,640 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [481766]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [481766]
+2025-08-25 15:36:13,857 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+INFO:     Stopping reloader process [481687]

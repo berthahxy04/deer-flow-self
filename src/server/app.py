@@ -4,6 +4,7 @@
 import base64
 import json
 import logging
+import os
 from typing import Annotated, List, cast
 from uuid import uuid4
 
@@ -47,6 +48,23 @@ from src.server.rag_request import (
 from src.tools import VolcengineTTS
 from src.graph.checkpoint import chat_stream_message
 from src.utils.json_utils import sanitize_args
+
+# 检查是否需要隐藏checkpoint警告
+if os.getenv('HIDE_CHECKPOINT_WARNINGS') == 'true':
+    from src.workflow import CheckpointWarningFilter
+    checkpoint_filter = CheckpointWarningFilter()
+    
+    # 为根日志记录器添加过滤器
+    root_logger = logging.getLogger()
+    root_logger.addFilter(checkpoint_filter)
+    
+    # 为 src 模块的日志记录器添加过滤器
+    src_logger = logging.getLogger("src")
+    src_logger.addFilter(checkpoint_filter)
+    
+    # 为 checkpoint 模块专门添加过滤器
+    checkpoint_logger = logging.getLogger("src.graph.checkpoint")
+    checkpoint_logger.addFilter(checkpoint_filter)
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +160,12 @@ def _create_event_stream_message(
     message_chunk, message_metadata, thread_id, agent_name
 ):
     """Create base event stream message."""
+    # Handle tool call results that return tuples (e.g., TavilySearchWithImages)
+    content = message_chunk.content
+    if isinstance(message_chunk, ToolMessage) and isinstance(content, tuple):
+        # For tools that return (results, raw_results), use only the results
+        content = content[0] if content else content
+    
     event_stream_message = {
         "thread_id": thread_id,
         "agent": agent_name,
@@ -151,7 +175,7 @@ def _create_event_stream_message(
         "langgraph_node": message_metadata.get("langgraph_node", ""),
         "langgraph_path": message_metadata.get("langgraph_path", ""),
         "langgraph_step": message_metadata.get("langgraph_step", ""),
-        "content": message_chunk.content,
+        "content": content,
     }
 
     # Add optional fields

@@ -1,0 +1,16 @@
+2025-08-26 11:30:03,232 - __main__ - INFO - Checkpoint warnings have been hidden
+2025-08-26 11:30:03,232 - __main__ - INFO - Starting DeerFlow API server on localhost:8000
+INFO:     Will watch for changes in these directories: ['/home/admin1/work/deer-flow']
+INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [3428304] using StatReload
+已启用 Checkpoint 警告过滤器，相关警告信息将被隐藏
+2025-08-26 11:30:04,202 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [3428380]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3428380]
+2025-08-26 11:31:47,873 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+INFO:     Stopping reloader process [3428304]

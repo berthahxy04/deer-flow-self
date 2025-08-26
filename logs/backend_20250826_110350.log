@@ -1,0 +1,119 @@
+2025-08-26 11:03:51,513 - __main__ - INFO - Checkpoint warnings have been hidden
+2025-08-26 11:03:51,513 - __main__ - INFO - Starting DeerFlow API server on localhost:8000
+INFO:     Will watch for changes in these directories: ['/home/admin1/work/deer-flow']
+INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [3152820] using StatReload
+已启用 Checkpoint 警告过滤器，相关警告信息将被隐藏
+2025-08-26 11:03:52,485 - src.server.app - INFO - Allowed origins: ['http://localhost:3000']
+INFO:     Started server process [3152976]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:39166 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39166 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39170 - "OPTIONS /api/chat/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39170 - "POST /api/chat/stream HTTP/1.1" 200 OK
+2025-08-26 11:05:18,048 - src.config.configuration - INFO - Recursion limit set to: 30
+2025-08-26 11:05:18,049 - src.graph.nodes - INFO - Coordinator talking.
+2025-08-26 11:05:20,327 - httpx - INFO - HTTP Request: POST https://api.moonshot.cn/v1/chat/completions "HTTP/1.1 200 OK"
+2025-08-26 11:05:25,526 - src.graph.nodes - INFO - Planner generating full plan
+2025-08-26 11:05:25,653 - httpx - INFO - HTTP Request: POST https://api.moonshot.cn/v1/chat/completions "HTTP/1.1 400 Bad Request"
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py", line 403, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/applications.py", line 112, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 187, in __call__
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 93, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 144, in simple_response
+    await self.app(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 714, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 734, in app
+    await route.handle(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/routing.py", line 74, in app
+    await response(scope, receive, send)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 262, in __call__
+    with collapse_excgroups():
+  File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/_utils.py", line 82, in collapse_excgroups
+    raise exc
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 266, in wrap
+    await func()
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/starlette/responses.py", line 246, in stream_response
+    async for chunk in self.body_iterator:
+  File "/home/admin1/work/deer-flow/src/server/app.py", line 373, in _astream_workflow_generator
+    async for event in _stream_graph_events(
+  File "/home/admin1/work/deer-flow/src/server/app.py", line 266, in _stream_graph_events
+    async for agent, _, event_data in graph_instance.astream(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langgraph/pregel/__init__.py", line 2759, in astream
+    async for _ in runner.atick(
+  File "/home/admin1/work/deer-flow/src/graph/nodes.py", line 139, in planner_node
+    response = llm.invoke(messages)
+               ^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/runnables/base.py", line 3045, in invoke
+    input_ = context.run(step.invoke, input_, config, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/runnables/base.py", line 5431, in invoke
+    return self.bound.invoke(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 372, in invoke
+    self.generate_prompt(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 957, in generate_prompt
+    return self.generate(prompt_messages, stop=stop, callbacks=callbacks, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 776, in generate
+    self._generate_with_cache(
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 1011, in _generate_with_cache
+    for chunk in self._stream(messages, stop=stop, **kwargs):
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 937, in _stream
+    _handle_openai_bad_request(e)
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 914, in _stream
+    with context_manager as response:
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/lib/streaming/chat/_completions.py", line 150, in __enter__
+    raw_stream = self.__api_request()
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/_utils/_utils.py", line 287, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py", line 925, in create
+    return self._post(
+           ^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1242, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admin1/work/deer-flow/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1037, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "Invalid request: response_format.json_schema is not a valid moonshot flavored json schema, details: <At path 'root': unsupported keywords: examples>", 'type': 'invalid_request_error'}}
+During task with name 'planner' and id '34920ec0-516d-7bd9-02c7-c5eab17f2877'
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3152976]
+2025-08-26 11:08:01,706 - __mp_main__ - INFO - Received shutdown signal. Starting graceful shutdown...
+INFO:     Stopping reloader process [3152820]

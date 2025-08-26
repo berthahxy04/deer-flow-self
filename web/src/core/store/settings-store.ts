@@ -14,7 +14,7 @@ const DEFAULT_SETTINGS: SettingsState = {
     enableBackgroundInvestigation: false,
     maxPlanIterations: 1,
     maxStepNum: 3,
-    maxSearchResults: 3,
+    maxSearchResults: 20,
     reportStyle: "academic",
   },
   mcp: {
@@ -30,7 +30,7 @@ export type SettingsState = {
     maxPlanIterations: number;
     maxStepNum: number;
     maxSearchResults: number;
-    reportStyle: "academic" | "popular_science" | "news" | "social_media";
+    reportStyle: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research";
   };
   mcp: {
     servers: MCPServerMetadata[];
@@ -130,7 +130,7 @@ export const getChatStreamSettings = () => {
 };
 
 export function setReportStyle(
-  value: "academic" | "popular_science" | "news" | "social_media",
+  value: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research",
 ) {
   useSettingsStore.setState((state) => ({
     general: {

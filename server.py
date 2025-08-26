@@ -12,6 +12,7 @@ import signal
 import sys
 
 import uvicorn
+from src.workflow import hide_checkpoint_warnings
 
 # Configure logging
 logging.basicConfig(
@@ -70,8 +71,18 @@ if __name__ == "__main__":
         choices=["debug", "info", "warning", "error", "critical"],
         help="Log level (default: info)",
     )
+    parser.add_argument(
+        "--hide-checkpoint-warnings",
+        action="store_true",
+        help="Hide 'Checkpoint saver is disabled' warning messages",
+    )
 
     args = parser.parse_args()
+
+    # Hide checkpoint warnings if requested
+    if args.hide_checkpoint_warnings:
+        hide_checkpoint_warnings()
+        logger.info("Checkpoint warnings have been hidden")
 
     # Determine reload setting
     reload = False

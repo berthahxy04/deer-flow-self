@@ -55,7 +55,8 @@ def get_web_search_tool(max_search_results: int):
         return LoggedTavilySearch(
             name="web_search",
             max_results=max_search_results,
-            include_raw_content=True,
+            max_page_results=max_search_results,  # 使用配置的搜索结果数量
+            include_raw_content=False,  # 返回摘要内容而不是完整网页内容，减少上下文长度
             include_images=True,
             include_image_descriptions=True,
             include_domains=include_domains,

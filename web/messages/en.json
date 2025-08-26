@@ -41,7 +41,7 @@
       "maxStepsOfPlan": "Max steps of a research plan",
       "maxStepsDescription": "By default, each research plan has 3 steps.",
       "maxSearchResults": "Max search results",
-      "maxSearchResultsDescription": "By default, each search step has 3 results."
+      "maxSearchResultsDescription": "By default, each search step has 20 results."
     },
     "mcp": {
       "title": "MCP Servers",
@@ -66,7 +66,11 @@
       "news": "News",
       "newsDesc": "Factual, concise, and impartial journalistic style",
       "socialMedia": "Social Media",
-      "socialMediaDesc": "Concise, attention-grabbing, and shareable"
+      "socialMediaDesc": "Concise, attention-grabbing, and shareable",
+      "projectProposal": "Project Proposal",
+      "projectProposalDesc": "Project proposal report with background, objectives, methodology and expected outcomes",
+      "marketResearch": "Market Research",
+      "marketResearchDesc": "Market analysis report covering industry status, competitive landscape and trends"
     }
   },
   "footer": {
