@@ -56,12 +56,22 @@ export function useConfig(): {
       setLoading(false);
       return;
     }
-    fetch(resolveServiceURL("./config"))
-      .then((res) => res.json())
-      .then((config) => {
-        setConfig(config);
-        setLoading(false);
-      })
+    const configUrl = resolveServiceURL("./config");
+      console.log("正在获取配置，URL:", configUrl);
+      fetch(configUrl)
+        .then((res) => {
+          console.log("配置请求响应:", res.status, res.statusText);
+          return res.json();
+        })
+        .then((config) => {
+          console.log("获取到的配置:", config);
+          setConfig(config);
+          setLoading(false);
+        })
+        .catch((error) => {
+          console.error("获取配置失败:", error);
+          setLoading(false);
+        })
       .catch((err) => {
         console.error("Failed to fetch config", err);
         setConfig(null);

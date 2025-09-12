@@ -610,6 +610,18 @@ async def rag_resources(request: Annotated[RAGResourceRequest, Query()]):
     return RAGResourcesResponse(resources=[])
 
 
+@app.get("/api/health")
+async def health_check():
+    """Health check endpoint."""
+    return {"status": "healthy", "message": "DeerFlow API is running"}
+
+
+@app.get("/api/health")
+async def health_check():
+    """健康检查端点，用于检查服务器状态。"""
+    return {"status": "healthy", "message": "DeerFlow API is running"}
+
+
 @app.get("/api/config", response_model=ConfigResponse)
 async def config():
     """Get the config of the server."""

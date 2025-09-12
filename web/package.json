@@ -6,8 +6,8 @@
   "scripts": {
     "build": "next build",
     "check": "next lint && tsc --noEmit",
-    "dev": "dotenv -f ../.env -- next dev --turbo -p 3000",
-    "scan": "next dev & npx react-scan@latest localhost:3000",
+    "dev": "dotenv -f ../.env -- next dev --turbo -p 3010",
+    "scan": "next dev & npx react-scan@latest localhost:3010",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "format:write": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "lint": "next lint",

@@ -30,7 +30,7 @@ for arg in "$@"; do
 done
 
 # Build server command based on mode and options
-SERVER_CMD="uv run server.py"
+SERVER_CMD="uv run server.py --host 0.0.0.0"
 
 # Add mode-specific options
 if [ "$DEV_MODE" = true ]; then

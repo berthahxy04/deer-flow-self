@@ -4,11 +4,16 @@
 import dataclasses
 import os
 from datetime import datetime
+from typing import TypedDict, List, Dict, Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from langgraph.prebuilt.chat_agent_executor import AgentState
 
 from src.config.configuration import Configuration
+
+# 定义AgentState类型，避免依赖langgraph._internal模块
+class AgentState(TypedDict):
+    """代理状态类型定义"""
+    messages: List[Dict[str, Any]]
 
 # Initialize Jinja2 environment
 env = Environment(

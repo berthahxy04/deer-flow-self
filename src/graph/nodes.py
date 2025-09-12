@@ -39,37 +39,78 @@ logger = logging.getLogger(__name__)
 def parse_markdown_to_message_content(text: str) -> list[dict]:
     """
     解析包含Markdown图片语法的文本，转换为OpenAI API兼容的多模态消息格式。
+    同时处理结构化数据中的图片类型，确保与阿里云DashScope兼容。
     
     Args:
-        text: 包含Markdown图片语法的文本字符串
+        text: 包含Markdown图片语法的文本字符串或结构化数据
         
     Returns:
         list[dict]: OpenAI API兼容的消息内容列表
     """
-    if not text or not text.strip():
-        return [{"type": "text", "text": ""}]
+    # 如果输入是字符串类型
+    if isinstance(text, str):
+        if not text or not text.strip():
+            return [{"type": "text", "text": ""}]
+        
+        image_pattern = r"!\[.*?\]\((.*?)\)"
+        
+        content: list[dict] = []
+        parts = re.split(image_pattern, text)
+        
+        for i, part in enumerate(parts):
+            if i % 2 == 1:
+                # 这是图片URL
+                image_url = part.strip()
+                if image_url:  # 确保URL不为空
+                    content.append({"type": "image_url", "image_url": {"url": image_url}})
+            else:
+                # 这是文本内容
+                if part.strip():  # 只添加非空文本
+                    content.append({"type": "text", "text": part.strip()})
+        
+        # 如果没有找到任何内容，返回原始文本
+        if not content:
+            content.append({"type": "text", "text": text})
+        
+        return content
     
-    image_pattern = r"!\[.*?\]\((.*?)\)"
+    # 如果输入是列表类型（结构化数据）
+    elif isinstance(text, list):
+        content: list[dict] = []
+        
+        for item in text:
+            if isinstance(item, dict):
+                # 处理Tavily搜索结果中的图片类型
+                if item.get("type") == "image":
+                    # 转换为阿里云DashScope支持的格式
+                    if "image_url" in item:
+                        content.append({
+                            "type": "image_url", 
+                            "image_url": {"url": item["image_url"]}
+                        })
+                    # 如果有图片描述，也添加为文本
+                    if "image_description" in item and item["image_description"]:
+                        content.append({
+                            "type": "text", 
+                            "text": f"图片描述: {item['image_description']}"
+                        })
+                else:
+                    # 其他类型的结构化数据转换为文本
+                    if "content" in item:
+                        content.append({"type": "text", "text": str(item["content"])})
+                    elif "title" in item and "url" in item:
+                        content.append({"type": "text", "text": f"[{item['title']}]({item['url']})"})
+                    else:
+                        content.append({"type": "text", "text": str(item)})
+            else:
+                # 非字典类型直接转换为文本
+                content.append({"type": "text", "text": str(item)})
+        
+        return content if content else [{"type": "text", "text": str(text)}]
     
-    content: list[dict] = []
-    parts = re.split(image_pattern, text)
-    
-    for i, part in enumerate(parts):
-        if i % 2 == 1:
-            # 这是图片URL
-            image_url = part.strip()
-            if image_url:  # 确保URL不为空
-                content.append({"type": "image_url", "image_url": {"url": image_url}})
-        else:
-            # 这是文本内容
-            if part.strip():  # 只添加非空文本
-                content.append({"type": "text", "text": part.strip()})
-    
-    # 如果没有找到任何内容，返回原始文本
-    if not content:
-        content.append({"type": "text", "text": text})
-    
-    return content
+    # 其他类型直接转换为文本
+    else:
+        return [{"type": "text", "text": str(text)}]
 
 
 @tool
@@ -497,73 +538,48 @@ def reporter_node(state: State, config: RunnableConfig):
 - **格式验证**: 所有URL均符合标准格式
 """
 
-    # 构建格式化的观察材料内容用于最终提示
+    # 构建格式化的观察材料内容用于最终提示，限制长度避免上下文过长
     formatted_observations = ""
+    max_obs_length = 2000  # 限制每个观察材料的最大长度
     for i, obs in enumerate(observations, 1):
+        obs_str = str(obs)
+        if len(obs_str) > max_obs_length:
+            # 截取前半部分和后半部分，中间用省略号连接
+            half_length = (max_obs_length - 50) // 2
+            truncated_obs = obs_str[:half_length] + "\n\n... [内容过长，已截取关键部分] ...\n\n" + obs_str[-half_length:]
+        else:
+            truncated_obs = obs_str
         formatted_observations += f"### 观察材料 {i}\n"
-        formatted_observations += f"```\n{obs}\n```\n\n"
+        formatted_observations += f"```\n{truncated_obs}\n```\n\n"
 
-    # Add a reminder about the new report format, citation style, and table usage
+    # 简化系统提示，减少冗余内容
     invoke_messages.append(
         SystemMessage(
-            content=f"""🚨 URL引用强制要求 🚨
-
-## 报告结构要求
-1. **Key Points** - 要点列表，每个要点必须有对应URL引用
+            content=f"""## 报告要求
+1. **Key Points** - 要点列表，每个要点必须有URL引用
 2. **Overview** - 概述，包含主要信息来源
 3. **Detailed Analysis** - 详细分析，每个段落必须有引用
-4. **Survey Note** (可选) - 补充说明
-5. **Key Citations** - 关键引用，必须包含所有使用的URL
+4. **Key Citations** - 关键引用，包含所有使用的URL
 
-## 强制URL使用规则
-
-### ✅ 必须执行
-- **必须使用以下提供的所有URL**
-- **每个事实必须有对应URL引用**
-- **禁止使用任何未提供的URL**
-- **禁止创建虚假URL**
-
-### 📊 引用格式
-- 行内引用: `根据研究[来源](实际URL)`
-- 段落引用: `详细分析见[完整报告](实际URL)`
-- 数据引用: `数据显示[数据来源](实际URL)`
-
-### 🔍 URL验证检查
-在提交报告前，确保：
-- [ ] 所有提供的URL都已使用
-- [ ] 每个重要信息都有URL支持
-- [ ] Key Citations部分包含所有URL
+## URL使用规则
+- 必须使用提供的URL，禁止创建虚假URL
+- 引用格式: `[来源](URL)`
+- 每个重要信息都要有URL支持
 
 ## 研究观察材料
-这是从前面研究步骤收集的观察材料，包含所有URL和内容信息：
-
 {formatted_observations}
 
-## 提供的URL资源
-{url_stats}
-{url_validation_info}
-
-### 完整URL列表
+## 可用URL资源
 {url_list_str}
 
-### 详细来源信息
-{structured_url_info}
-
-## 写作指导
-- 优先使用表格展示数据
-- 每个观点都要有URL支持
-- 使用清晰的小标题组织内容
+## 写作要求
+- 使用表格展示数据
+- 清晰的小标题组织内容
 - 确保引用格式正确"""
         )
     )
 
-    for observation in observations:
-        invoke_messages.append(
-            HumanMessage(
-                content=f"Below are some observations for the research task:\n\n{observation}",
-                name="observation",
-            )
-        )
+    # 观察数据已经在 SystemMessage 的 formatted_observations 中包含，无需重复添加
     # 详细记录reporter输入数据，便于问题排查
     try:
         def _msg_to_dict(msg):
@@ -580,6 +596,7 @@ def reporter_node(state: State, config: RunnableConfig):
             except Exception as e:
                 return {"type": type(msg).__name__, "error": str(e)}
 
+        # 优化日志记录，避免保存大量冗余数据
         reporter_input_debug = {
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "locale": state.get("locale", "en-US"),
@@ -590,13 +607,33 @@ def reporter_node(state: State, config: RunnableConfig):
                 "thought": getattr(current_plan, "thought", None),
             },
             "observations_count": len(observations),
-            "observations": observations,
-            "observations_joined": observations_content,
-            "formatted_observations": formatted_observations,
+            "observations_summary": [
+                {
+                    "index": i,
+                    "length": len(str(obs)),
+                    "preview": str(obs)[:200] + "..." if len(str(obs)) > 200 else str(obs)
+                }
+                for i, obs in enumerate(observations)
+            ],
             "extracted_urls": all_urls,
             "structured_results_count": len(structured_results),
-            "structured_results_sample": structured_results[:3],
-            "invoke_messages": [_msg_to_dict(m) for m in invoke_messages],
+            "structured_results_sample": [
+                {
+                    "index": i,
+                    "length": len(str(result)),
+                    "preview": str(result)[:200] + "..." if len(str(result)) > 200 else str(result)
+                }
+                for i, result in enumerate(structured_results[:3])
+            ],
+            "invoke_messages_summary": [
+                {
+                    "index": i,
+                    "type": m.__class__.__name__,
+                    "length": len(str(getattr(m, "content", ""))),
+                    "content_preview": str(getattr(m, "content", ""))[:200] + "..." if len(str(getattr(m, "content", ""))) > 200 else str(getattr(m, "content", ""))
+                }
+                for i, m in enumerate(invoke_messages)
+            ],
         }
         os.makedirs("logs", exist_ok=True)
         tsfile = datetime.now().strftime("reporter_input_%Y%m%d_%H%M%S.json")
@@ -773,19 +810,50 @@ async def _execute_agent_step(
     if tool_results:
         # Create a structured observation that includes both original and parsed results
         if structured_tool_results:
-            # Format structured results for better readability
-            structured_content = "\n\n# Structured Tool Results\n\n"
-            for i, result in enumerate(structured_tool_results, 1):
-                structured_content += f"## Result {i}: {result['title']}\n\n"
-                structured_content += f"**Type:** {result['type']}\n\n"
+            # 智能总结高分可访问数据
+            high_quality_results = []
+            for result in structured_tool_results:
+                score = result.get('score', 0)
+                # 只处理高分结果（评分>0.5）且有实际内容的结果
+                if score > 0.5 and result.get('content') and len(result.get('content', '')) > 50:
+                    high_quality_results.append(result)
+            
+            # 对于researcher角色，不进行额外的智能总结，因为researcher本身已经会生成详细的研究报告
+            # 避免重复总结导致的冗余
+            logger.info(f"发现 {len(high_quality_results)} 个高质量搜索结果，researcher角色无需额外智能总结")
+            
+            # Format structured results for better readability (只包含高质量结果)
+            structured_content = "\n\n# 高质量搜索结果\n\n"
+            for i, result in enumerate(high_quality_results, 1):
+                structured_content += f"## 结果 {i}: {result['title']}\n\n"
+                structured_content += f"**类型:** {result['type']}\n\n"
                 structured_content += f"**URL:** {result['url']}\n\n"
-                structured_content += f"**Content:** {result['content']}\n\n"
-                if result['score']:
-                    structured_content += f"**Score:** {result['score']}\n\n"
+                structured_content += f"**评分:** {result['score']:.3f}\n\n"
+                structured_content += f"**内容:** {result['content'][:300]}...\n\n"  # 限制显示长度
                 structured_content += "---\n\n"
             
-            observation_content = structured_content + "\n\n" + "\n\n".join(tool_results) + "\n\n" + response_content
-            logger.info(f"Added {len(structured_tool_results)} structured tool results and {len(tool_results)} raw tool results to observation")
+            # 如果没有高质量结果，显示所有结果但标注质量
+            if not high_quality_results:
+                structured_content = "\n\n# 搜索结果（质量较低）\n\n"
+                for i, result in enumerate(structured_tool_results, 1):
+                    score = result.get('score', 0)
+                    quality_label = "高质量" if score > 0.7 else "中等质量" if score > 0.3 else "低质量"
+                    structured_content += f"## 结果 {i}: {result['title']} [{quality_label}]\n\n"
+                    structured_content += f"**URL:** {result['url']}\n\n"
+                    structured_content += f"**评分:** {score:.3f}\n\n"
+                    if len(result.get('content', '')) > 50:
+                        structured_content += f"**内容:** {result['content'][:200]}...\n\n"
+                    structured_content += "---\n\n"
+            
+            # 针对不同角色采用不同的观察内容策略
+            if agent_name == "researcher":
+                # researcher角色：主要使用response_content，但保留关键的搜索结果信息作为参考
+                observation_content = response_content + "\n\n" + structured_content
+                logger.info(f"researcher角色：使用response_content + 搜索结果参考信息")
+            else:
+                # 其他角色：保持原有的结构化格式
+                observation_content = structured_content + "\n\n" + response_content
+                logger.info(f"添加了 {len(high_quality_results)} 个高质量结果到观察内容")
         else:
             observation_content = "\n\n".join(tool_results) + "\n\n" + response_content
             logger.info(f"Added {len(tool_results)} tool results to observation")

@@ -38,6 +38,13 @@ const config = {
     return config;
   },
 
+  // 允许开发环境跨域请求，解决Next.js 15的跨域警告
+  allowedDevOrigins: [
+    "192.168.1.235",
+    "localhost",
+    "127.0.0.1"
+  ],
+
   // ... rest of the configuration.
   output: "standalone",
 };

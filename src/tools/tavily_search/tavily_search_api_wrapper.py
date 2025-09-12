@@ -149,7 +149,9 @@ class EnhancedTavilySearchAPIWrapper(OriginalTavilySearchAPIWrapper):
             max_image_results: Optional[int] = None,     # 最大图片结果数（None表示不限制）
             validate_urls: bool = True,        # 是否验证URL可访问性
             log_detailed_results: bool = True, # 是否记录详细的搜索结果日志
-            enable_smart_filtering: bool = True # 是否启用智能筛选（从更多结果中选择最相关的）
+            enable_smart_filtering: bool = True, # 是否启用智能筛选（从更多结果中选择最相关的）
+            filter_inaccessible: bool = True,  # 是否过滤不可访问的URL
+            content_max_length: int = 500      # 内容最大长度限制
         ) -> List[Dict]:
             """
             清理搜索结果并添加智能筛选、相关性过滤、URL验证和详细日志记录
@@ -263,11 +265,23 @@ class EnhancedTavilySearchAPIWrapper(OriginalTavilySearchAPIWrapper):
                     if is_accessible:
                         accessible_urls += 1
                 
+                # 过滤低分不可访问的数据
+                if filter_inaccessible and validate_urls and not is_accessible:
+                    if log_detailed_results:
+                        logger.info(f"  🚫 过滤不可访问URL: {url}")
+                    continue
+                
+                # 保留完整内容，不进行长度限制
+                content = result.get("content", "")
+                # 移除内容长度限制，保持原始完整内容
+                if log_detailed_results and len(content) > content_max_length:
+                    logger.info(f"  📝 内容长度: {len(content)} 字符 (保留完整内容)")
+                
                 clean_result = {
                     "type": "page",
                     "title": title,
                     "url": url,
-                    "content": result.get("content", ""),
+                    "content": content,
                     "score": score,
                     "is_accessible": is_accessible,
                     "status_info": status_info,
@@ -275,7 +289,10 @@ class EnhancedTavilySearchAPIWrapper(OriginalTavilySearchAPIWrapper):
                 }
                 
                 if raw_content := result.get("raw_content"):
+                    # 保留完整的raw_content，不进行长度限制
                     clean_result["raw_content"] = raw_content
+                    if log_detailed_results and len(raw_content) > content_max_length:
+                        logger.info(f"  📝 原始内容长度: {len(raw_content)} 字符 (保留完整内容)")
                     
                 clean_results.append(clean_result)
                 page_count += 1

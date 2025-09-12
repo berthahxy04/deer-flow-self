@@ -39,7 +39,7 @@ class TavilySearchWithImages(TavilySearch):  # type: ignore[override, override]
             tool = TavilySearch(
                 max_results=10,
                 include_answer=True,
-                include_raw_content=True,
+                include_raw_content=False,
                 include_images=True,
                 include_image_descriptions=True,
                 # search_depth="advanced",
@@ -137,6 +137,18 @@ class TavilySearchWithImages(TavilySearch):  # type: ignore[override, override]
     
     Default is True.
     """
+    
+    filter_inaccessible: bool = True
+    """是否过滤不可访问的URL。
+    
+    Default is True.
+    """
+    
+    content_max_length: int = 500
+    """内容最大长度限制。
+    
+    Default is 500.
+    """
 
     api_wrapper: EnhancedTavilySearchAPIWrapper = Field(
         default_factory=EnhancedTavilySearchAPIWrapper
@@ -145,11 +157,15 @@ class TavilySearchWithImages(TavilySearch):  # type: ignore[override, override]
     def __init__(self, **kwargs):
         """初始化TavilySearchWithImages。
         
-        确保max_results参数被正确设置。
+        确保max_results和include_raw_content参数被正确设置。
         """
         # 如果没有设置max_results，使用默认值10
         if 'max_results' not in kwargs or kwargs['max_results'] is None:
             kwargs['max_results'] = 10
+        
+        # 如果没有设置include_raw_content，使用默认值False
+        if 'include_raw_content' not in kwargs or kwargs['include_raw_content'] is None:
+            kwargs['include_raw_content'] = False
         
         super().__init__(**kwargs)
 
@@ -196,7 +212,9 @@ class TavilySearchWithImages(TavilySearch):  # type: ignore[override, override]
             max_image_results=self.max_image_results,
             validate_urls=self.validate_urls,
             log_detailed_results=self.log_detailed_results,
-            enable_smart_filtering=self.enable_smart_filtering
+            enable_smart_filtering=self.enable_smart_filtering,
+            filter_inaccessible=self.filter_inaccessible,
+            content_max_length=self.content_max_length
         )
         logger.debug(
             "sync: %s", json.dumps(cleaned_results, indent=2, ensure_ascii=False)
@@ -247,7 +265,9 @@ class TavilySearchWithImages(TavilySearch):  # type: ignore[override, override]
             max_image_results=self.max_image_results,
             validate_urls=self.validate_urls,
             log_detailed_results=self.log_detailed_results,
-            enable_smart_filtering=self.enable_smart_filtering
+            enable_smart_filtering=self.enable_smart_filtering,
+            filter_inaccessible=self.filter_inaccessible,
+            content_max_length=self.content_max_length
         )
         logger.debug(
             "async: %s", json.dumps(cleaned_results, indent=2, ensure_ascii=False)
