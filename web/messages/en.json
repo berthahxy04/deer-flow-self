@@ -70,7 +70,9 @@
       "projectProposal": "Project Proposal",
       "projectProposalDesc": "Project proposal report with background, objectives, methodology and expected outcomes",
       "marketResearch": "Market Research",
-      "marketResearchDesc": "Market analysis report covering industry status, competitive landscape and trends"
+      "marketResearchDesc": "Market analysis report covering industry status, competitive landscape and trends",
+      "productDevelopment": "Product Development",
+      "productDevelopmentDesc": "Product development plan report including market analysis, user requirements, technical solutions and feasibility assessment"
     }
   },
   "footer": {

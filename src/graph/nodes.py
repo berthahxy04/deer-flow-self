@@ -117,7 +117,7 @@ def parse_markdown_to_message_content(text: str) -> list[dict]:
 def handoff_to_planner(
     research_topic: Annotated[str, "The topic of the research task to be handed off."],
     locale: Annotated[str, "The user's detected language locale (e.g., en-US, zh-CN)."],
-    report_type: Annotated[str, "The type of report to generate (e.g., research_report, project_proposal, market_research). Defaults to research_report."] = "research_report",
+    report_type: Annotated[str, "The type of report to generate (e.g., research_report, project_proposal, market_research, product_development). Defaults to research_report."] = "research_report",
 ):
     """Handoff to planner agent to do plan."""
     # This tool is not returning anything: we're just using it
@@ -181,6 +181,8 @@ def planner_node(
         planner_template = "planner_project_proposal"
     elif report_type == "market_research":
         planner_template = "planner_market_research"
+    elif report_type == "product_development":
+        planner_template = "planner_product_dev"
     
     messages = apply_prompt_template(planner_template, state, configurable)
 
@@ -328,6 +330,24 @@ def coordinator_node(
     research_topic = state.get("research_topic", "")
     report_type = state.get("report_type", "research_report")  # Default report type
 
+    # Map report_style from config to report_type if available
+    report_style = config.get("configurable", {}).get("report_style")
+    if report_style:
+        logger.info(f"Found report_style in config: {report_style}")
+        # Map report_style to report_type
+        style_to_type_mapping = {
+            "product_development": "product_development",
+            "project_proposal": "project_proposal", 
+            "market_research": "market_research",
+            "academic": "research_report",
+            "popular_science": "research_report",
+            "news": "research_report",
+            "social_media": "research_report"
+        }
+        mapped_report_type = style_to_type_mapping.get(report_style, "research_report")
+        logger.info(f"Mapped report_style '{report_style}' to report_type '{mapped_report_type}'")
+        report_type = mapped_report_type
+
     if len(response.tool_calls) > 0:
         goto = "planner"
         if state.get("enable_background_investigation"):
@@ -341,7 +361,9 @@ def coordinator_node(
                 if args.get("locale") and args.get("research_topic"):
                     locale = args.get("locale")
                     research_topic = args.get("research_topic")
-                    report_type = args.get("report_type", "research_report")
+                    # Only override report_type from tool call if no report_style was provided
+                    if not report_style:
+                        report_type = args.get("report_type", "research_report")
                     break
         except Exception as e:
             logger.error(f"Error processing tool calls: {e}")
@@ -353,6 +375,8 @@ def coordinator_node(
     messages = state.get("messages", [])
     if response.content:
         messages.append(HumanMessage(content=response.content, name="coordinator"))
+    
+    logger.info(f"Final report_type set to: {report_type}")
     return Command(
         update={
             "messages": messages,
@@ -384,6 +408,8 @@ def reporter_node(state: State, config: RunnableConfig):
         reporter_template = "project_proposal_reporter"
     elif report_type == "market_research":
         reporter_template = "market_research_reporter"
+    elif report_type == "product_development":
+        reporter_template = "product_dev_reporter"
     
     # 构建observations内容
     observations_content = ""
@@ -709,15 +735,17 @@ async def _execute_agent_step(
     # Add citation reminder for researcher agent
     if agent_name == "researcher":
         if state.get("resources"):
-            resources_info = "**The user mentioned the following resource files:**\n\n"
+            resources_info = "用户提供了以下资源文件：\n\n"
             for resource in state.get("resources"):
                 resources_info += f"- {resource.title} ({resource.description})\n"
 
             agent_input["messages"].append(
                 HumanMessage(
-                    content=resources_info
-                    + "\n\n"
-                    + "You MUST use the **local_search_tool** to retrieve the information from the resource files.",
+                    content=(
+                        resources_info
+                        + "\n\n"
+                        + "请先使用 **local_search_tool** 检索这些资源；若无法覆盖步骤需求或存在数据缺口（如市场规模、竞品配方、技术参数、工艺流程等关键数据），必须继续使用 **web_search** 和 **crawl_tool** 进行补充检索，并在输出中明确标注来源。"
+                    ),
                 )
             )
 
@@ -970,7 +998,12 @@ async def _setup_and_execute_agent_step(
 async def researcher_node(
     state: State, config: RunnableConfig
 ) -> Command[Literal["research_team"]]:
-    """Researcher node that do research"""
+    """Researcher node that conducts research using local knowledge base (RAG)
+    and web search complement.
+
+    策略：先使用本地知识库检索（local_search_tool），然后根据缺口
+    使用 web_search/crawl_tool 补充最新或缺失的数据，确保关键数据点
+    （市场规模、竞品配方、技术参数、工艺流程等）被覆盖。"""
     logger.info("Researcher node is researching.")
     configurable = Configuration.from_runnable_config(config)
     
@@ -980,10 +1013,9 @@ async def researcher_node(
     if retriever_tool:
         # Enhance description to emphasize priority
         retriever_tool.description = (
-            "**HIGHEST PRIORITY TOOL** - Use this tool FIRST to search local knowledge base and uploaded documents. "
-            "This tool provides the most relevant and authoritative information for your research. "
-            "Only use web search if local knowledge base doesn't contain sufficient information. "
-            "Input should be search keywords related to your research topic."
+            "**HIGHEST PRIORITY TOOL** - 首选此工具检索本地知识库与上传文档。"
+            "完成本地检索后，请评估是否存在数据缺口；如有缺口或需最新数据，"
+            "应继续使用 web_search 与 crawl_tool 进行补充。"
         )
         tools.append(retriever_tool)
         logger.info("Local knowledge base tool added with highest priority")
@@ -991,8 +1023,9 @@ async def researcher_node(
     # Add web search and crawl tools with lower priority
     web_search_tool = get_web_search_tool(configurable.max_search_results)
     web_search_tool.description = (
-        "Use this tool for web search ONLY when local knowledge base doesn't provide sufficient information. "
-        "This is a secondary tool - always try local_search_tool first. "
+        "用于补充本地知识库，获取最新或缺失的数据。先尝试 local_search_tool，"
+        "当任何请求的数据点缺失或需要更近期信息时，执行针对性的 web_search。"
+        "除非本地数据已完全覆盖，否则大多数研究步骤都应运行一次 web_search。"
         + web_search_tool.description
     )
     tools.extend([web_search_tool, crawl_tool])

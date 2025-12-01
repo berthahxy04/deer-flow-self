@@ -194,20 +194,39 @@ def _create_event_stream_message(
 
 def _create_interrupt_event(thread_id, event_data):
     """Create interrupt event."""
-    return _make_event(
-        "interrupt",
-        {
-            "thread_id": thread_id,
-            "id": event_data["__interrupt__"][0].ns[0],
-            "role": "assistant",
-            "content": event_data["__interrupt__"][0].value,
-            "finish_reason": "interrupt",
-            "options": [
-                {"text": "Edit plan", "value": "edit_plan"},
-                {"text": "Start research", "value": "accepted"},
-            ],
-        },
-    )
+    try:
+        interrupt_obj = event_data["__interrupt__"][0]
+        return _make_event(
+            "interrupt",
+            {
+                "thread_id": thread_id,
+                "id": interrupt_obj.id,
+                "role": "assistant",
+                "content": interrupt_obj.value,
+                "finish_reason": "interrupt",
+                "options": [
+                    {"text": "Edit plan", "value": "edit_plan"},
+                    {"text": "Start research", "value": "accepted"},
+                ],
+            },
+        )
+    except (AttributeError, IndexError, KeyError) as e:
+        logger.error(f"Error creating interrupt event: {e}")
+        # Return a fallback event to prevent stream interruption
+        return _make_event(
+            "interrupt",
+            {
+                "thread_id": thread_id,
+                "id": "fallback-interrupt",
+                "role": "assistant",
+                "content": "Interrupt occurred",
+                "finish_reason": "interrupt",
+                "options": [
+                    {"text": "Edit plan", "value": "edit_plan"},
+                    {"text": "Start research", "value": "accepted"},
+                ],
+            },
+        )
 
 
 def _process_initial_messages(message, thread_id):
@@ -263,25 +282,42 @@ async def _stream_graph_events(
     graph_instance, workflow_input, workflow_config, thread_id
 ):
     """Stream events from the graph and process them."""
-    async for agent, _, event_data in graph_instance.astream(
-        workflow_input,
-        config=workflow_config,
-        stream_mode=["messages", "updates"],
-        subgraphs=True,
-    ):
-        if isinstance(event_data, dict):
-            if "__interrupt__" in event_data:
-                yield _create_interrupt_event(thread_id, event_data)
-            continue
-
-        message_chunk, message_metadata = cast(
-            tuple[BaseMessage, dict[str, any]], event_data
-        )
-
-        async for event in _process_message_chunk(
-            message_chunk, message_metadata, thread_id, agent
+    try:
+        async for agent, _, event_data in graph_instance.astream(
+            workflow_input,
+            config=workflow_config,
+            stream_mode=["messages", "updates"],
+            subgraphs=True,
         ):
-            yield event
+            try:
+                if isinstance(event_data, dict):
+                    if "__interrupt__" in event_data:
+                        yield _create_interrupt_event(thread_id, event_data)
+                    continue
+
+                message_chunk, message_metadata = cast(
+                    tuple[BaseMessage, dict[str, any]], event_data
+                )
+
+                async for event in _process_message_chunk(
+                    message_chunk, message_metadata, thread_id, agent
+                ):
+                    yield event
+            except Exception as e:
+                logger.error(f"Error processing graph event: {e}")
+                # Continue processing other events instead of breaking the stream
+                continue
+    except Exception as e:
+        logger.error(f"Error in graph event stream: {e}")
+        # Yield an error event to inform the client
+        yield _make_event(
+            "error",
+            {
+                "thread_id": thread_id,
+                "error": "Stream processing error occurred",
+                "details": str(e)
+            }
+        )
 
 
 async def _astream_workflow_generator(
@@ -527,6 +563,9 @@ async def enhance_prompt(request: EnhancePromptRequest):
                     "POPULAR_SCIENCE": ReportStyle.POPULAR_SCIENCE,
                     "NEWS": ReportStyle.NEWS,
                     "SOCIAL_MEDIA": ReportStyle.SOCIAL_MEDIA,
+                    "PROJECT_PROPOSAL": ReportStyle.PROJECT_PROPOSAL,
+                    "MARKET_RESEARCH": ReportStyle.MARKET_RESEARCH,
+                    "PRODUCT_DEVELOPMENT": ReportStyle.PRODUCT_DEVELOPMENT,
                 }
                 report_style = style_mapping.get(
                     request.report_style.upper(), ReportStyle.ACADEMIC

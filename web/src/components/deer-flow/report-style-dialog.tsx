@@ -3,7 +3,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Check, FileText, Newspaper, Users, GraduationCap, Briefcase, TrendingUp } from "lucide-react";
+import { Check, FileText, Newspaper, Users, GraduationCap, Briefcase, TrendingUp, Lightbulb } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -56,6 +56,12 @@ const REPORT_STYLES = [
     descriptionKey: "marketResearchDesc",
     icon: TrendingUp,
   },
+  {
+    value: "product_development" as const,
+    labelKey: "productDevelopment",
+    descriptionKey: "productDevelopmentDesc",
+    icon: Lightbulb,
+  },
 ];
 
 export function ReportStyleDialog() {
@@ -64,7 +70,7 @@ export function ReportStyleDialog() {
   const currentStyle = useSettingsStore((state) => state.general.reportStyle);
 
   const handleStyleChange = (
-    style: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research",
+    style: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research" | "product_development",
   ) => {
     setReportStyle(style);
     setOpen(false);

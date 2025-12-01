@@ -70,7 +70,9 @@
       "projectProposal": "立项报告",
       "projectProposalDesc": "项目立项申请，包含背景、目标、方案和预期成果",
       "marketResearch": "市场调研",
-      "marketResearchDesc": "市场分析报告，包含行业现状、竞争格局和发展趋势"
+      "marketResearchDesc": "市场分析报告，包含行业现状、竞争格局和发展趋势",
+      "productDevelopment": "产品开发",
+      "productDevelopmentDesc": "产品开发方案报告，包含市场分析、用户需求、技术方案和可行性评估"
     }
   },
   "footer": {

@@ -30,7 +30,7 @@ export type SettingsState = {
     maxPlanIterations: number;
     maxStepNum: number;
     maxSearchResults: number;
-    reportStyle: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research";
+    reportStyle: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research" | "product_development";
   };
   mcp: {
     servers: MCPServerMetadata[];
@@ -130,7 +130,7 @@ export const getChatStreamSettings = () => {
 };
 
 export function setReportStyle(
-  value: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research",
+  value: "academic" | "popular_science" | "news" | "social_media" | "project_proposal" | "market_research" | "product_development",
 ) {
   useSettingsStore.setState((state) => ({
     general: {
